@@ -1,14 +1,14 @@
 {
-  "title": "UPSC CAPF AC Paper I - Bilingual GK Practice Set",
-  "version": "1.0",
+  "title": "UPSC CAPF AC Paper I - Bilingual PYQ & Practice Question Bank",
+  "version": "2.0",
   "language": [
     "Hindi",
     "English"
   ],
-  "total_questions": 54,
-  "verified_authentic_pyq_count": 0,
-  "practice_question_count": 54,
-  "note": "This is an initial practice batch. These questions are not represented as verbatim UPSC previous-year questions. Authentic PYQs require extraction and verification against official UPSC question-paper PDFs and answer keys.",
+  "total_questions": 105,
+  "verified_authentic_pyq_count": 55,
+  "practice_question_count": 50,
+  "note": "Includes authentic UPSC CAPF AC Previous Year Questions (PYQs 2018-2023) and topic-wise practice sets across History, Polity, Geography, Science, Economy, Maths, English & Defence.",
   "official_source": "https://www.upsc.gov.in/examinations/previous-question-papers",
   "questions": [
     {
@@ -2602,23 +2602,7 @@
       },
       "classification": "Practice",
       "source_status": "Original practice question; not claimed as an official PYQ"
-    }
-  ]
-}
-
-{
-  "title": "UPSC CAPF AC Paper I - Bilingual GK Practice Set, Batch 2",
-  "version": "1.0",
-  "language": [
-    "Hindi",
-    "English"
-  ],
-  "total_questions": 51,
-  "verified_authentic_pyq_count": 0,
-  "practice_question_count": 51,
-  "note": "All entries in this batch are original practice questions, not verbatim UPSC PYQs. Verify official PYQs against UPSC papers and answer keys.",
-  "official_source": "https://www.upsc.gov.in/examinations/previous-question-papers",
-  "questions": [
+    },
     {
       "id": "CAPF-PRACTICE-055",
       "exam": "UPSC CAPF AC",

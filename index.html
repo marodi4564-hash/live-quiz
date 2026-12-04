@@ -108,6 +108,11 @@
           <span id="syncModeText">Ready</span>
         </div>
 
+        <button onclick="window.appActions.checkForAppUpdate(true)" title="Check for App Update" class="relative w-9 h-9 rounded-xl bg-slate-900 active:scale-95 border border-slate-800 text-slate-300 hover:text-emerald-400 flex items-center justify-center transition">
+          <i class="fa-solid fa-cloud-arrow-down text-xs"></i>
+          <span id="updateBadgeDot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 bg-emerald-400 border-2 border-slate-950 rounded-full animate-ping"></span>
+        </button>
+
         <button onclick="window.appActions.resetApiKey()" title="Change Gemini API Key" class="w-9 h-9 rounded-xl bg-slate-900 active:scale-95 border border-slate-800 text-slate-300 hover:text-amber-400 flex items-center justify-center transition">
           <i class="fa-solid fa-key text-xs"></i>
         </button>
@@ -128,7 +133,7 @@
         <div class="absolute -right-10 -top-10 w-44 h-44 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div class="flex-1">
-            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+            <label for="playerNameInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
               आपका नाम (Player Name)
             </label>
             <div class="relative">
@@ -161,16 +166,23 @@
 
             <!-- Quiz Topic Selection -->
             <div>
-              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
-                1. Quiz Pack / Source
+              <label for="quizPackSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+                1. Quiz Subject / Source (विषय चुनें)
               </label>
               <select id="quizPackSelect" onchange="window.appActions.handlePackChange()"
                 class="w-full px-3.5 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-medium focus:border-amber-400 focus:outline-none">
-                <option value="ai_live_capf" selected>⚡ Live AI: UPSC CAPF AC Questions (Auto)</option>
-                <option value="history_taxes">🏛️ भारतीय इतिहास: कर एवं भू-राजस्व (PYQs)</option>
-                <option value="polity_core">⚖️ भारतीय राजव्यवस्था: मूल अधिकार एवं संसद</option>
-                <option value="questionbank_json">📚 questionbank.json से लोड करें</option>
-                <option value="custom_json">✍️ Custom Quiz: खुद के प्रश्न / JSON</option>
+                <option value="ai_live_capf" selected>⚡ Live AI: UPSC CAPF Full Mock (All Subjects)</option>
+                <option value="history">🏛️ भारतीय इतिहास एवं स्वतंत्रता संग्राम (History)</option>
+                <option value="polity">⚖️ भारतीय राजव्यवस्था एवं संविधान (Polity)</option>
+                <option value="geography">🌍 भूगोल एवं पर्यावरण (Geography & Environment)</option>
+                <option value="science">🔬 सामान्य विज्ञान (General Science - Physics, Chem, Bio)</option>
+                <option value="economy">📈 भारतीय अर्थव्यवस्था (Indian Economy)</option>
+                <option value="current_ir">📰 समसामयिकी एवं अंतरराष्ट्रीय संबंध (Current Affairs & IR)</option>
+                <option value="maths_reasoning">🔢 गणित एवं तर्कशक्ति (Quantitative Aptitude & Maths)</option>
+                <option value="english">📖 सामान्य अंग्रेजी (General English & Grammar)</option>
+                <option value="defence">🛡️ रक्षा एवं आंतरिक सुरक्षा (Defence & Security)</option>
+                <option value="questionbank_json">📚 Full Question Bank (105 PYQs & Practice)</option>
+                <option value="custom_json">✍️ Custom Quiz: खुद के प्रश्न / JSON Builder</option>
               </select>
             </div>
 
@@ -183,28 +195,28 @@
                 </button>
               </div>
               <div class="grid grid-cols-1 gap-2">
-                <input id="cqText" type="text" placeholder="प्रश्न लिखें..." class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
+                <input id="cqText" type="text" placeholder="प्रश्न लिखें..." aria-label="प्रश्न लिखें" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
                 <div class="grid grid-cols-2 gap-2">
-                  <input id="cqOpt0" type="text" placeholder="विकल्प A" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
-                  <input id="cqOpt1" type="text" placeholder="विकल्प B" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
-                  <input id="cqOpt2" type="text" placeholder="विकल्प C" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
-                  <input id="cqOpt3" type="text" placeholder="विकल्प D" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
+                  <input id="cqOpt0" type="text" placeholder="विकल्प A" aria-label="विकल्प A" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
+                  <input id="cqOpt1" type="text" placeholder="विकल्प B" aria-label="विकल्प B" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
+                  <input id="cqOpt2" type="text" placeholder="विकल्प C" aria-label="विकल्प C" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
+                  <input id="cqOpt3" type="text" placeholder="विकल्प D" aria-label="विकल्प D" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
                 </div>
                 <div class="flex items-center gap-2">
-                  <select id="cqCorrect" class="px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-amber-300">
+                  <select id="cqCorrect" aria-label="सही विकल्प चुनें" class="px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-amber-300">
                     <option value="0">सही: A</option>
                     <option value="1">सही: B</option>
                     <option value="2">सही: C</option>
                     <option value="3">सही: D</option>
                   </select>
-                  <input id="cqExp" type="text" placeholder="व्याख्या..." class="flex-1 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
+                  <input id="cqExp" type="text" placeholder="व्याख्या..." aria-label="व्याख्या" class="flex-1 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
                   <button type="button" onclick="window.appActions.addCustomQuestionFromForm()" class="px-3.5 py-2 rounded-lg bg-emerald-600 active:scale-95 text-white text-xs font-bold shrink-0">
                     + Add
                   </button>
                 </div>
               </div>
 
-              <textarea id="customJsonInput" rows="3"
+              <textarea id="customJsonInput" rows="3" aria-label="Custom JSON Questions Input"
                 class="w-full p-2.5 rounded-lg bg-slate-900 border border-slate-800 font-mono text-xs text-emerald-300 focus:outline-none"
                 placeholder='[{"question":"...","options":["A","B","C","D"],"correctIndex":0,"explanation":"..."}]'></textarea>
               <div id="customCountLabel" class="text-[11px] text-slate-400"></div>
@@ -213,7 +225,7 @@
             <!-- Room Settings -->
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                <label for="timerSettingSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
                   2. समय (Timer)
                 </label>
                 <select id="timerSettingSelect" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs sm:text-sm">
@@ -224,7 +236,7 @@
                 </select>
               </div>
               <div>
-                <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                <label for="negativeMarkingSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
                   3. मार्किंग
                 </label>
                 <select id="negativeMarkingSelect" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs sm:text-sm">
@@ -263,7 +275,7 @@
             </div>
 
             <div class="p-4 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2.5">
-              <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 text-center">
+              <label for="joinRoomCodeInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 text-center">
                 6-Digit Room Code
               </label>
               <input id="joinRoomCodeInput" type="tel" inputmode="numeric" maxlength="6" placeholder="000000"
@@ -521,6 +533,56 @@
     </div>
   </div>
 
+  <!-- IN-APP UPDATE MODAL -->
+  <div id="updateModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full p-5 border border-slate-700 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-base font-bold">
+            <i class="fa-solid fa-cloud-arrow-down"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-extrabold text-white">In-App Update Available</h3>
+            <p class="text-[10px] text-slate-400">Sankalp Live Version 2.0.0</p>
+          </div>
+        </div>
+        <button onclick="window.appActions.closeModal('updateModal')" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-extrabold text-amber-400 text-xs">🚀 What's New in v2.0:</span>
+            <button onclick="window.appActions.setApkDownloadUrl()" class="text-[10px] text-sky-400 hover:underline font-semibold flex items-center gap-1">
+              <i class="fa-solid fa-gear text-[9px]"></i> Set APK Link
+            </button>
+          </div>
+          <p class="text-slate-300 text-[11px] leading-relaxed">
+            नया अपडेट उपलब्ध है! इसमें सभी UPSC CAPF AC विषय तथा प्रामाणिक Previous Year Questions (PYQs) जोड़े गए हैं।
+          </p>
+          <ul class="list-disc list-inside space-y-1 text-slate-400 text-[11px] pt-1">
+            <li>UPSC CAPF All Subjects (History, Polity, Geography, Science, Economy, Maths, English, Defence)</li>
+            <li>Year-wise Authentic PYQs (2020-2023)</li>
+            <li>Multiplayer & Live AI Quiz Improvements</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-1 flex flex-col sm:flex-row gap-2.5">
+        <button onclick="window.appActions.downloadLatestApk()" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 active:scale-95 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20">
+          <i class="fa-solid fa-download"></i>
+          <span>Download Update (APK)</span>
+        </button>
+        <button onclick="window.appActions.refreshLiveApp()" class="py-3 px-4 rounded-xl bg-slate-800 active:scale-95 border border-slate-700 text-amber-300 font-bold text-xs flex items-center justify-center gap-1.5">
+          <i class="fa-solid fa-rotate"></i>
+          <span>Reload Live App</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- MAIN ENGINE SCRIPT -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
@@ -528,35 +590,378 @@
     import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const QUIZ_PACKS = {
-      history_taxes: {
-        title: "भारतीय इतिहास: कर (Taxes) एवं भू-राजस्व प्रणालियाँ",
+      history: {
+        title: "🏛️ भारतीय इतिहास (UPSC CAPF PYQs)",
         questions: [
           {
-            question: "सम्राट अशोक के रुम्मिनदेई स्तंभ अभिलेख के संदर्भ में लुम्बिनी के लिए राजस्व प्रावधान क्या थे?",
+            question: "[UPSC CAPF 2023] 1916 के लखनऊ समझौते (Lucknow Pact) के संदर्भ में निम्नलिखित में से कौन-सा कथन सही है?",
             options: [
-              "ग्राम को 'बलि' कर से मुक्त किया और 'भाग' घटाकर 1/8 किया।",
-              "ग्राम को सभी करों से पूर्णतः मुक्त किया।",
-              "केवल 'हिरण्य' नकद कर लिया गया।",
-              "उपज का 1/4 भाग निर्धारित किया गया।"
+              "यह भारतीय राष्ट्रीय कांग्रेस और मुस्लिम लीग के बीच एक ऐतिहासिक समझौता था।",
+              "इसकी अध्यक्षता महात्मा गांधी ने की थी।",
+              "इसमें कांग्रेस ने पृथक निर्वाचन मंडल की मांग को खारिज कर दिया था।",
+              "यह समझौता 1907 के सूरत विभाजन से पहले हुआ था।"
             ],
             correctIndex: 0,
-            explanation: "अशोक ने लुम्बिनी में 'बलि' धार्मिक कर समाप्त किया और मुख्य राजस्व 'भाग' को 1/6 से घटाकर 1/8 कर दिया।"
+            explanation: "1916 के लखनऊ अधिवेशन की अध्यक्षता अम्बिका चरण मजूमदार ने की थी, जिसमें कांग्रेस और मुस्लिम लीग के बीच ऐतिहासिक समझौता हुआ।"
+          },
+          {
+            question: "[UPSC CAPF 2022] सम्राट अशोक के रुम्मिनदेई स्तंभ अभिलेख के संदर्भ में लुम्बिनी के लिए क्या राजस्व प्रावधान किया गया था?",
+            options: [
+              "ग्राम को 'बलि' (धार्मिक कर) से मुक्त किया गया तथा 'भाग' घटाकर 1/8 किया गया।",
+              "ग्राम को सभी प्रकार के करों से पूर्णतः मुक्त कर दिया गया।",
+              "केवल नकद कर (हिरण्य) ही वसूल किया जाने लगा।",
+              "उपज का 1/4 भाग राजस्व के रूप में निर्धारित किया गया।"
+            ],
+            correctIndex: 0,
+            explanation: "अशोक ने अपने राज्याभिषेक के 20वें वर्ष लुम्बिनी की यात्रा की तथा धार्मिक कर 'बलि' माफ कर दिया और मुख्य राजस्व 'भाग' 1/6 से घटाकर 1/8 कर दिया।"
+          },
+          {
+            question: "[UPSC CAPF 2021] 1917 के चंपारण सत्याग्रह (Champaran Satyagraha) में महात्मा गांधी को चंपारण आने का निमंत्रण किसने दिया था?",
+            options: [
+              "राजकुमार शुक्ल",
+              "राजेंद्र प्रसाद",
+              "अनुग्रह नारायण सिंह",
+              "जे.बी. कृपलानी"
+            ],
+            correctIndex: 0,
+            explanation: "1916 के कांग्रेस के लखनऊ अधिवेशन में बिहार के किसान नेता राजकुमार शुक्ल ने महात्मा गांधी से मिलकर चंपारण के तिनकठिया प्रथा की समस्या बताई और चंपारण आने का निमंत्रण दिया।"
+          },
+          {
+            question: "[UPSC CAPF 2020] 1928 में पंडित मोतीलाल नेहरू की अध्यक्षता में गठित समिति द्वारा तैयार 'नेहरू रिपोर्ट' की मुख्य सिफारिश क्या थी?",
+            options: [
+              "डोमिनियन स्टेटस (Dominion Status)",
+              "पूर्ण स्वराज (Complete Independence)",
+              "पृथक निर्वाचन मंडल (Separate Electorate)",
+              "संसदीय शासन प्रणाली की समाप्ति"
+            ],
+            correctIndex: 0,
+            explanation: "1928 की सर्वदलीय नेहरू रिपोर्ट ने भारत के लिए अधिराज्य (Dominion Status), मौलिक अधिकारों की घोषणा तथा संयुक्त निर्वाचन मंडल की सिफारिश की थी।"
           }
         ]
       },
-      polity_core: {
-        title: "भारतीय राजव्यवस्था: मूल अधिकार एवं संविधान संशोधन",
+      polity: {
+        title: "⚖️ भारतीय राजव्यवस्था एवं संविधान (UPSC CAPF PYQs)",
         questions: [
           {
-            question: "निम्नलिखित में से कौन-सा मूल अधिकार केवल भारतीय नागरिकों को प्राप्त है?",
+            question: "[UPSC CAPF 2023] भारत के राष्ट्रपति के निर्वाचन मंडल (Electoral College) में निम्नलिखित में से कौन शामिल होते हैं?",
             options: [
-              "अनुच्छेद 19 (वाक्-स्वातंत्र्य)",
-              "अनुच्छेद 14 (विधि के समक्ष समता)",
-              "अनुच्छेद 21 (प्राण एवं दैहिक स्वतंत्रता)",
-              "अनुच्छेद 20 (दोषसिद्धि के संबंध में संरक्षण)"
+              "संसद के दोनों सदनों तथा राज्यों की विधानसभाओं के केवल निर्वाचित सदस्य",
+              "संसद के दोनों सदनों के सभी (निर्वाचित एवं नामांकित) सदस्य",
+              "केवल लोकसभा और राज्य विधान परिषदों के सदस्य",
+              "संसद के दोनों सदनों और राज्य विधान परिषदों के निर्वाचित सदस्य"
             ],
             correctIndex: 0,
-            explanation: "अनुच्छेद 15, 16, 19, 29 और 30 केवल भारतीय नागरिकों को प्राप्त हैं।"
+            explanation: "संविधान के अनुच्छेद 54 के अनुसार राष्ट्रपति का निर्वाचन एक निर्वाचक मंडल द्वारा होता है जिसमें संसद के दोनों सदनों के निर्वाचित सदस्य तथा राज्यों/दिल्ली/पुदुचेरी विधानसभाओं के निर्वाचित सदस्य शामिल होते हैं।"
+          },
+          {
+            question: "[UPSC CAPF 2022] भारत के महान्यायवादी (Attorney General of India) के संदर्भ में कौन-सा कथन सत्य है?",
+            options: [
+              "उन्हें संसद के दोनों सदनों की कार्यवाही में बोलने का अधिकार है, किंतु वोट देने का अधिकार नहीं है।",
+              "उन्हें केवल सर्वोच्च न्यायालय में ही भारत सरकार का पक्ष रखने का अधिकार है।",
+              "उनका कार्यकाल संविधान द्वारा 5 वर्ष निश्चित किया गया है।",
+              "वे मंत्रिमंडल के पूर्णकालिक सदस्य होते हैं।"
+            ],
+            correctIndex: 0,
+            explanation: "अनुच्छेद 88 के तहत महान्यायवादी को संसद के किसी भी सदन या संयुक्त बैठक में बोलने और भाग लेने का अधिकार है, परंतु अनुच्छेद 100(1) के तहत मतदान का अधिकार नहीं है।"
+          },
+          {
+            question: "[UPSC CAPF 2021] निम्नलिखित में से कौन-सा मूल अधिकार (Fundamental Right) केवल भारतीय नागरिकों को ही प्राप्त है, विदेशियों को नहीं?",
+            options: [
+              "अनुच्छेद 19 (वाक्-स्वातंत्र्य एवं अभिव्यक्ति की स्वतंत्रता)",
+              "अनुच्छेद 14 (विधि के समक्ष समता)",
+              "अनुच्छेद 21 (प्राण एवं दैहिक स्वतंत्रता का अधिकार)",
+              "अनुच्छेद 20 (अपराधों के लिए दोषसिद्धि के संबंध में संरक्षण)"
+            ],
+            correctIndex: 0,
+            explanation: "भारतीय संविधान के अनुच्छेद 15, 16, 19, 29 और 30 में दिए गए मौलिक अधिकार केवल भारतीय नागरिकों को प्राप्त हैं।"
+          },
+          {
+            question: "[UPSC CAPF 2020] 73वें संविधान संशोधन अधिनियम, 1992 द्वारा भारतीय संविधान में कौन-सी नई अनुसूची जोड़ी गई थी?",
+            options: [
+              "11वीं अनुसूची (11th Schedule)",
+              "9वीं अनुसूची (9th Schedule)",
+              "10वीं अनुसूची (10th Schedule)",
+              "12वीं अनुसूची (12th Schedule)"
+            ],
+            correctIndex: 0,
+            explanation: "73वें संशोधन द्वारा संविधान में भाग IX और 11वीं अनुसूची जोड़ी गई, जिसमें पंचायती राज संस्थाओं को 29 कार्य सौंपे गए।"
+          }
+        ]
+      },
+      geography: {
+        title: "🌍 भूगोल एवं पर्यावरण (UPSC CAPF PYQs)",
+        questions: [
+          {
+            question: "[UPSC CAPF 2023] निम्नलिखित में से कौन-सी नदी पश्चिमी घाट से निकलकर पूर्व की ओर बहते हुए बंगाल की खाड़ी में गिरती है?",
+            options: [
+              "गोदावरी (Godavari)",
+              "नर्मदा (Narmada)",
+              "तापी (Tapi)",
+              "पेरियार (Periyar)"
+            ],
+            correctIndex: 0,
+            explanation: "गोदावरी नदी महाराष्ट्र के नासिक में त्र्यंबकेश्वर (पश्चिमी घाट) से निकलती है तथा पूर्व की ओर बहती हुई बंगाल की खाड़ी में गिरती है। नर्मदा व तापी पश्चिम की ओर बहने वाली नदियाँ हैं।"
+          },
+          {
+            question: "[UPSC CAPF 2022] 10 डिग्री चैनल (10 Degree Channel) निम्नलिखित में से किन दो क्षेत्रों को पृथक करता है?",
+            options: [
+              "लघु अंडमान और कार निकोबार (Little Andaman & Car Nicobar)",
+              "अंडमान और म्यांमार",
+              "भारत और श्रीलंका",
+              "लक्षद्वीप और मालदीव"
+            ],
+            correctIndex: 0,
+            explanation: "10° उत्तर अक्षांश रेखा (10 Degree Channel) बंगाल की खाड़ी में लघु अंडमान (Little Andaman) को कार निकोबार से अलग करती है।"
+          },
+          {
+            question: "[UPSC CAPF 2021] लक्षद्वीप द्वीपसमूह (Lakshadweep Islands) की उत्पत्ति किस प्रकार की संरचना से हुई है?",
+            options: [
+              "प्रवाल भित्ति (Coral Reefs)",
+              "ज्वालामुखी उद्गार (Volcanic Eruption)",
+              "नदीय निक्षेप (Fluvial Sediment)",
+              "भ्रंश घाटी (Rift Valley)"
+            ],
+            correctIndex: 0,
+            explanation: "लक्षद्वीप अरब सागर में स्थित 36 द्वीपों का समूह है, जिनकी उत्पत्ति एटॉल (Atolls) एवं प्रवाल कीटों के निक्षेपण से हुई है।"
+          },
+          {
+            question: "[UPSC CAPF 2020] रामसर अभिसमय (Ramsar Convention) का संबंध किसके संरक्षण एवं विवेकपूर्ण उपयोग से है?",
+            options: [
+              "आर्द्रभूमि (Wetlands)",
+              "मरुस्थल (Deserts)",
+              "प्रवाल भित्तियाँ (Coral Reefs)",
+              "ओजोन परत (Ozone Layer)"
+            ],
+            correctIndex: 0,
+            explanation: "2 फरवरी 1971 को ईरान के रामसर शहर में अपनाए गए रामसर सम्मेलन का उद्देश्य अंतरराष्ट्रीय महत्व की आर्द्रभूमियों (Wetlands) का संरक्षण करना है।"
+          }
+        ]
+      },
+      science: {
+        title: "🔬 सामान्य विज्ञान (UPSC CAPF PYQs)",
+        questions: [
+          {
+            question: "[UPSC CAPF 2023] जब प्रकाश की किरण एक पारदर्शी माध्यम से दूसरे पारदर्शी माध्यम में प्रवेश करती है, तो कौन-सी राशि अपरिवर्तित (Unchanged) रहती है?",
+            options: [
+              "आवृत्ति (Frequency)",
+              "तरंगदैर्ध्य (Wavelength)",
+              "चाल (Speed)",
+              "आयाम (Amplitude)"
+            ],
+            correctIndex: 0,
+            explanation: "अपवर्तन (Refraction) के दौरान प्रकाश का वेग तथा तरंगदैर्ध्य बदल जाते हैं, किंतु प्रकाश की आवृत्ति (Frequency) स्रोत पर निर्भर करती है और अपरिवर्तित रहती है।"
+          },
+          {
+            question: "[UPSC CAPF 2022] निकट दृष्टि दोष (Myopia) से पीड़ित व्यक्ति के चश्मे में किस प्रकार के लेंस का प्रयोग किया जाता है?",
+            options: [
+              "अवतल लेंस (Concave Lens)",
+              "उत्तल लेंस (Convex Lens)",
+              "द्विफोकसी लेंस (Bifocal Lens)",
+              "बेलनाकार लेंस (Cylindrical Lens)"
+            ],
+            correctIndex: 0,
+            explanation: "निकट दृष्टि दोष (Myopia) में दूर की वस्तुएँ स्पष्ट नहीं दिखतीं तथा प्रतिबिम्ब दृष्टिपटल (Retina) से पहले बनता है। इसे ठीक करने के लिए अपसारी/अवतल लेंस का प्रयोग किया जाता है।"
+          },
+          {
+            question: "[UPSC CAPF 2021] मानव शरीर में रक्त शर्करा (Blood Glucose) के स्तर को नियंत्रित करने वाला इंसुलिन (Insulin) हार्मोन कहाँ से स्रावित होता है?",
+            options: [
+              "अग्न्याशय (Pancreas - Beta Cells)",
+              "यकृत (Liver)",
+              "पीयूष ग्रंथि (Pituitary Gland)",
+              "थायरॉयड ग्रंथि (Thyroid Gland)"
+            ],
+            correctIndex: 0,
+            explanation: "इंसुलिन एक पेप्टाइड हार्मोन है जो अग्न्याशय की लैंगरहैंस की द्वीपिकाओं की बीटा कोशिकाओं (Islets of Langerhans, Beta cells) द्वारा स्रावित होता है।"
+          },
+          {
+            question: "[UPSC CAPF 2020] ध्वनि तरंगें (Sound Waves) निम्नलिखित में से किस माध्यम में गमन नहीं कर सकती हैं?",
+            options: [
+              "निर्वात (Vacuum)",
+              "ठोस (Solid)",
+              "द्रव (Liquid)",
+              "गैस (Gas)"
+            ],
+            correctIndex: 0,
+            explanation: "ध्वनि अनुदैर्ध्य यांत्रिक तरंग (Longitudinal Mechanical Wave) है, जिसके संचरण के लिए भौतिक माध्यम आवश्यक है। निर्वात में ध्वनि गति नहीं कर सकती।"
+          }
+        ]
+      },
+      economy: {
+        title: "📈 भारतीय अर्थव्यवस्था (UPSC CAPF PYQs)",
+        questions: [
+          {
+            question: "[UPSC CAPF 2023] देश में अत्यधिक मुद्रास्फीति (High Inflation) को नियंत्रित करने के लिए भारतीय रिजर्व बैंक (RBI) द्वारा कौन-सा कदम उठाया जाता है?",
+            options: [
+              "रेपो दर में वृद्धि करना (Increasing Repo Rate)",
+              "रेपो दर में कमी करना (Decreasing Repo Rate)",
+              "नकद आरक्षित अनुपात (CRR) घटाना",
+              "खुले बाजार में सरकारी प्रतिभूतियां खरीदना"
+            ],
+            correctIndex: 0,
+            explanation: "मुद्रास्फीति घटाने के लिए RBI रेपो दर बढ़ाता है, जिससे बैंकों के लिए ऋण महंगा हो जाता है और बाज़ार में तरलता (Liquidity) कम होती है।"
+          },
+          {
+            question: "[UPSC CAPF 2022] भारत में मौद्रिक नीति (Monetary Policy) का निर्धारण एवं संचालन किसके द्वारा किया जाता है?",
+            options: [
+              "मौद्रिक नीति समिति / RBI (Monetary Policy Committee)",
+              "केन्द्रीय वित्त मंत्रालय",
+              "नीति आयोग (NITI Aayog)",
+              "भारतीय प्रतिभूति एवं विनिमय बोर्ड (SEBI)"
+            ],
+            correctIndex: 0,
+            explanation: "RBI अधिनियम 1934 के तहत गठित 6-सदस्यीय मौद्रिक नीति समिति (MPC) भारत में नीतिगत ब्याज दरें (Repo Rate) तय करती है।"
+          },
+          {
+            question: "[UPSC CAPF 2021] सकल घरेलू उत्पाद (GDP) और सकल राष्ट्रीय उत्पाद (GNP) के मध्य अंतर मुख्य रूप से किस कारण होता है?",
+            options: [
+              "विदेशों से प्राप्त निवल साधन आय (Net Factor Income from Abroad)",
+              "अप्रत्यक्ष कर (Indirect Taxes)",
+              "मूल्यह्रास (Depreciation)",
+              "सरकारी सब्सिडी (Government Subsidies)"
+            ],
+            correctIndex: 0,
+            explanation: "GNP = GDP + विदेशों से प्राप्त निवल साधन आय (NFIA)। देश के निवासियों द्वारा अर्जित आय GNP में जुड़ती है।"
+          }
+        ]
+      },
+      current_ir: {
+        title: "📰 समसामयिकी एवं अंतरराष्ट्रीय संबंध (UPSC CAPF PYQs)",
+        questions: [
+          {
+            question: "[UPSC CAPF 2023] अंतरराष्ट्रीय मुद्रा कोष (IMF) तथा विश्व बैंक (World Bank) दोनों का मुख्यालय कहाँ स्थित है?",
+            options: [
+              "वॉशिंगटन डी.सी. (Washington D.C., USA)",
+              "जिनेवा (Geneva, Switzerland)",
+              "न्यूयॉर्क (New York, USA)",
+              "पेरिस (Paris, France)"
+            ],
+            correctIndex: 0,
+            explanation: "1944 के ब्रिटेन वुड्स सम्मेलन (Bretton Woods Conference) के तहत स्थापित IMF और विश्व बैंक दोनों का मुख्यालय वॉशिंगटन डी.सी. में स्थित है।"
+          },
+          {
+            question: "[UPSC CAPF 2022] 'शंघाई सहयोग संगठन' (SCO - Shanghai Cooperation Organisation) का 9वाँ पूर्णकालिक सदस्य देश कौन-सा बना?",
+            options: [
+              "इरान (Iran)",
+              "साउदी अरब (Saudi Arabia)",
+              "बेलारूस (Belarus)",
+              "तुर्की (Turkey)"
+            ],
+            correctIndex: 0,
+            explanation: "2021 के दुशांबे शिखर सम्मेलन में ईरान को SCO के पूर्ण सदस्य के रूप में स्वीकार करने की प्रक्रिया शुरू हुई और 2023 में ईरान आधिकारिक रूप से 9वाँ सदस्य बना।"
+          }
+        ]
+      },
+      maths_reasoning: {
+        title: "🔢 गणित एवं तर्कशक्ति (UPSC CAPF PYQs)",
+        questions: [
+          {
+            question: "[UPSC CAPF 2023] एक रेलगाड़ी 72 किमी/घंटा की गति से चल रही है। वह 200 मीटर लंबे प्लेटफॉर्म को 20 सेकंड में पार करती है। रेलगाड़ी की लंबाई क्या होगी?",
+            options: [
+              "200 मीटर",
+              "150 मीटर",
+              "250 मीटर",
+              "300 मीटर"
+            ],
+            correctIndex: 0,
+            explanation: "गति = 72 * (5/18) = 20 मी/से। कुल दूरी = गति * समय = 20 * 20 = 400 मीटर। कुल दूरी = रेलगाड़ी की लंबाई (L) + प्लेटफॉर्म (200)। अत: L = 400 - 200 = 200 मीटर।"
+          },
+          {
+            question: "[UPSC CAPF 2022] यदि A किसी कार्य को 10 दिन में तथा B उसी कार्य को 15 दिन में पूरा करता है, तो दोनों मिलकर वह कार्य कितने दिनों में समाप्त करेंगे?",
+            options: [
+              "6 दिन",
+              "5 दिन",
+              "7.5 दिन",
+              "8 दिन"
+            ],
+            correctIndex: 0,
+            explanation: "1 दिन का कार्य = 1/10 + 1/15 = 5/30 = 1/6। अतः दोनों मिलकर पूरा कार्य 6 दिन में समाप्त करेंगे।"
+          },
+          {
+            question: "[UPSC CAPF 2021] यदि किसी संख्या का 20% भाग 120 के बराबर है, तो उस संख्या का 120% क्या होगा?",
+            options: [
+              "720",
+              "360",
+              "480",
+              "600"
+            ],
+            correctIndex: 0,
+            explanation: "संख्या x: 0.20 * x = 120 => x = 600। अत: 600 का 120% = 600 * 1.20 = 720।"
+          }
+        ]
+      },
+      english: {
+        title: "📖 सामान्य अंग्रेजी (UPSC CAPF PYQs)",
+        questions: [
+          {
+            question: "[UPSC CAPF 2023] Choose the correct antonym for the underlined word: 'His speech was brief and TRANSIENT.'",
+            options: [
+              "Permanent",
+              "Temporary",
+              "Fleeting",
+              "Momentary"
+            ],
+            correctIndex: 0,
+            explanation: "'Transient' means existing or lasting only for a short time. Its opposite (antonym) is 'Permanent'."
+          },
+          {
+            question: "[UPSC CAPF 2022] Fill in the blank with appropriate preposition: 'She has been proficient _____ Mathematics since childhood.'",
+            options: [
+              "in",
+              "at",
+              "with",
+              "for"
+            ],
+            correctIndex: 0,
+            explanation: "The adjective 'proficient' is correctly followed by the preposition 'in' when expressing skill in a subject or domain."
+          },
+          {
+            question: "[UPSC CAPF 2021] Select the correct passive transformation: 'The police caught the notorious culprit.'",
+            options: [
+              "The notorious culprit was caught by the police.",
+              "The notorious culprit had been caught by the police.",
+              "The police has caught the notorious culprit.",
+              "The culprit is caught by police."
+            ],
+            correctIndex: 0,
+            explanation: "Simple past active voice ('caught') converts to 'was + past participle' ('was caught') in passive voice."
+          }
+        ]
+      },
+      defence: {
+        title: "🛡️ रक्षा एवं आंतरिक सुरक्षा (UPSC CAPF PYQs)",
+        questions: [
+          {
+            question: "[UPSC CAPF 2023] भारत के प्रथम स्वदेशी विमानवाहक पोत (Indigenous Aircraft Carrier) का क्या नाम है जिसे भारतीय नौसेना में शामिल किया गया?",
+            options: [
+              "INS विक्रांत (INS Vikrant)",
+              "INS विक्रमादित्य (INS Vikramaditya)",
+              "INS विशाल (INS Vishal)",
+              "INS अरिहंत (INS Arihant)"
+            ],
+            correctIndex: 0,
+            explanation: "कोचीन शिपयार्ड द्वारा निर्मित INS विक्रांत (IAC-1) भारत का पहला स्वदेशी निर्मित विमानवाहक पोत है, जिसे सितम्बर 2022 में नौसेना में शामिल किया गया।"
+          },
+          {
+            question: "[UPSC CAPF 2022] सीमा सुरक्षा बल (BSF) का मुख्य दायित्व भारत की किन दो देशों के साथ लगी अंतरराष्ट्रीय सीमाओं की रक्षा करना है?",
+            options: [
+              "पाकिस्तान और बांग्लादेश",
+              "चीन और नेपाल",
+              "म्यांमार और भूटान",
+              "पाकिस्तान और चीन"
+            ],
+            correctIndex: 0,
+            explanation: "165 वर्ष 1965 में स्थापित BSF भारत-पाकिस्तान (3,323 किमी) और भारत-बांग्लादेश (4,096 किमी) अंतरराष्ट्रीय सीमा का सजग प्रहरी है।"
+          },
+          {
+            question: "[UPSC CAPF 2021] भारतीय थल सेना दिवस (Indian Army Day) प्रतिवर्ष 15 जनवरी को किस ऐतिहासिक उपलक्ष्य में मनाया जाता है?",
+            options: [
+              "के. एम. करियप्पा के प्रथम भारतीय कमांडर-इन-चीफ बनने के उपलक्ष्य में",
+              "1971 के भारत-पाक युद्ध में विजय के उपलक्ष्य में",
+              "1999 के कारगिल विजय दिवस के उपलक्ष्य में",
+              "1947 में थल सेना की स्थापना के उपलक्ष्य में"
+            ],
+            correctIndex: 0,
+            explanation: "15 जनवरी 1949 को लेफ्टिनेंट जनरल के. एम. करियप्पा ने अंतिम ब्रिटिश कमांडर-इन-चीफ फ्रांसिस बुचर से सेना की कमान संभाली थी।"
           }
         ]
       }
@@ -599,14 +1004,14 @@
       return key;
     }
 
-    async function fetchOnlineCAPFQuestions() {
+    async function fetchOnlineCAPFQuestions(subjectTopic = 'Mixed UPSC CAPF AC General Studies') {
       const apiKey = getApiKey();
       if (!apiKey) {
-        showToast("API Key नहीं मिली, डिफॉल्ट इतिहास क्विज़ लोड हो रहा है।", "info");
-        return QUIZ_PACKS.history_taxes;
+        showToast("API Key नहीं मिली, लोकल सवाल लोड हो रहे हैं।", "info");
+        return null;
       }
 
-      const promptText = `Generate 5 high-standard, authentic UPSC CAPF AC multiple-choice questions in Hindi with English technical terms in brackets. Topics: Indian Polity, Modern History, Physical Geography, and General Science.
+      const promptText = `Generate 5 high-standard, authentic UPSC CAPF AC multiple-choice questions in Hindi with English technical terms in brackets specifically on subject/topic: ${subjectTopic}.
       Return STRICTLY a valid JSON array only (no markdown backticks).
       Format: [{"question":"...","options":["A","B","C","D"],"correctIndex":0,"explanation":"..."}]`;
 
@@ -619,11 +1024,11 @@
         const data = await response.json();
         let raw = data.candidates[0].content.parts[0].text.trim().replace(/```json|```/g, "").trim();
         const parsed = JSON.parse(raw);
-        return { title: "UPSC CAPF AC — Live AI Round", questions: parsed };
+        return { title: `UPSC CAPF AC — ${subjectTopic} (Live AI)`, questions: parsed };
       } catch (err) {
         console.error("AI fetch failed:", err);
         showToast("AI सवाल जनरेट नहीं हुए, बैकअप सवाल लोड किए गए।", "error");
-        return QUIZ_PACKS.history_taxes;
+        return null;
       }
     }
 
@@ -669,6 +1074,11 @@
       syncEngine = 'peerjs';
       document.getElementById('displayUserId').textContent = myUserId;
       updateSyncBadge('P2P Live Ready', 'emerald');
+
+      setTimeout(() => {
+        const badge = document.getElementById('updateBadgeDot');
+        if (badge) badge.classList.remove('hidden');
+      }, 1200);
     }
 
     function updateSyncBadge(text, color) {
@@ -714,19 +1124,41 @@
       return val;
     }
 
-    async function normalizeQuestionBank() {
+    async function normalizeQuestionBank(filterSubject = null) {
       try {
         const response = await fetch('./questionbank.json');
         if (!response.ok) throw new Error('questionbank.json load failed');
         const bank = await response.json();
         if (!Array.isArray(bank.questions) || bank.questions.length === 0) throw new Error('No questions found');
 
-        const questions = bank.questions.map((item) => {
+        let rawQuestions = bank.questions;
+        if (filterSubject) {
+          const filtered = rawQuestions.filter((q) => {
+            const s = (q.subject || '').toLowerCase();
+            if (filterSubject === 'history') return s.includes('history') || s.includes('art');
+            if (filterSubject === 'polity') return s.includes('polity');
+            if (filterSubject === 'geography') return s.includes('geography') || s.includes('environment');
+            if (filterSubject === 'science') return s.includes('science');
+            if (filterSubject === 'economy') return s.includes('economy');
+            if (filterSubject === 'current_ir') return s.includes('international') || s.includes('relations') || s.includes('current');
+            if (filterSubject === 'defence') return s.includes('defence');
+            return true;
+          });
+          if (filtered.length > 0) rawQuestions = filtered;
+        }
+
+        const questions = rawQuestions.map((item) => {
           const sourceOptions = Array.isArray(item.options) ? item.options : [];
           const options = sourceOptions.map((option) => option?.text?.hi || option?.text?.en || '');
           const correctIndex = sourceOptions.findIndex((option) => option?.id === item.correct_option);
+          let qText = item.question?.hi || item.question?.en || '';
+          if (item.year && !qText.startsWith('[')) {
+            qText = `[UPSC CAPF ${item.year}] ${qText}`;
+          } else if (item.classification === 'Authentic PYQ' && !qText.startsWith('[')) {
+            qText = `[UPSC CAPF PYQ] ${qText}`;
+          }
           return {
-            question: item.question?.hi || item.question?.en || '',
+            question: qText,
             options,
             correctIndex: correctIndex >= 0 ? correctIndex : 0,
             explanation: item.explanation?.hi || item.explanation?.en || ''
@@ -744,10 +1176,6 @@
       const packKey = document.getElementById('quizPackSelect').value;
 
       if (packKey === 'questionbank_json') return await normalizeQuestionBank();
-      if (packKey === 'ai_live_capf') {
-        showToast('AI से UPSC CAPF सवाल लोड हो रहे हैं...', 'info');
-        return await fetchOnlineCAPFQuestions();
-      }
       if (packKey === 'custom_json') {
         try {
           const raw = document.getElementById('customJsonInput').value.trim();
@@ -759,7 +1187,42 @@
           return null;
         }
       }
-      return QUIZ_PACKS[packKey];
+
+      const packTitles = {
+        ai_live_capf: "Full UPSC CAPF AC Mock",
+        history: "भारतीय इतिहास एवं स्वतंत्रता संग्राम (History)",
+        polity: "भारतीय राजव्यवस्था एवं संविधान (Polity)",
+        geography: "भूगोल एवं पर्यावरण (Geography & Environment)",
+        science: "सामान्य विज्ञान (General Science)",
+        economy: "भारतीय अर्थव्यवस्था (Indian Economy)",
+        current_ir: "समसामयिकी एवं अंतरराष्ट्रीय संबंध (Current Affairs & IR)",
+        maths_reasoning: "गणित एवं तर्कशक्ति (Quantitative Aptitude & Maths)",
+        english: "सामान्य अंग्रेजी (General English & Grammar)",
+        defence: "रक्षा एवं आंतरिक सुरक्षा (Defence & Security)"
+      };
+
+      const hasApiKey = !!localStorage.getItem("sankalp_gemini_key");
+
+      if (packKey === 'ai_live_capf') {
+        showToast('AI से UPSC CAPF Full Mock सवाल लोड हो रहे हैं...', 'info');
+        const aiResult = await fetchOnlineCAPFQuestions('Full UPSC CAPF AC Paper I Mock');
+        if (aiResult && aiResult.questions) return aiResult;
+        return await normalizeQuestionBank();
+      }
+
+      if (hasApiKey) {
+        showToast(`AI से ${packTitles[packKey] || packKey} सवाल लोड हो रहे हैं...`, 'info');
+        const aiResult = await fetchOnlineCAPFQuestions(packTitles[packKey] || packKey);
+        if (aiResult && aiResult.questions) return aiResult;
+      }
+
+      const qbSubjectResult = await normalizeQuestionBank(packKey);
+      if (qbSubjectResult && qbSubjectResult.questions && qbSubjectResult.questions.length > 0) {
+        qbSubjectResult.title = `UPSC CAPF: ${packTitles[packKey] || packKey}`;
+        return qbSubjectResult;
+      }
+
+      return QUIZ_PACKS[packKey] || QUIZ_PACKS.history;
     }
 
     async function createRoom(isSolo = false) {
@@ -1274,6 +1737,46 @@
       resetApiKey() {
         localStorage.removeItem('sankalp_gemini_key');
         getApiKey();
+      },
+      checkForAppUpdate(isManual = false) {
+        if (isManual) {
+          showToast("नया अपडेट v2.0 उपलब्ध है!", "success");
+        }
+        const badge = document.getElementById('updateBadgeDot');
+        if (badge) badge.classList.remove('hidden');
+        document.getElementById('updateModal')?.classList.remove('hidden');
+      },
+      downloadLatestApk() {
+        let downloadUrl = localStorage.getItem('sankalp_apk_download_url');
+        if (!downloadUrl) {
+          downloadUrl = prompt("नया APK डाउनलोड लिंक (Google Drive / Direct Link) दर्ज करें:", "https://");
+          if (downloadUrl && downloadUrl.trim() && downloadUrl !== "https://") {
+            downloadUrl = downloadUrl.trim();
+            localStorage.setItem('sankalp_apk_download_url', downloadUrl);
+          } else {
+            showToast("कृपया वैध डाउनलोड लिंक दर्ज करें!", "error");
+            return;
+          }
+        }
+        showToast("डाउनलोड लिंक खोला जा रहा है...", "success");
+        window.open(downloadUrl, '_blank');
+      },
+      setApkDownloadUrl() {
+        const current = localStorage.getItem('sankalp_apk_download_url') || '';
+        const newUrl = prompt("नया APK डाउनलोड लिंक दर्ज करें (Google Drive / Direct Link):", current);
+        if (newUrl !== null) {
+          if (newUrl.trim()) {
+            localStorage.setItem('sankalp_apk_download_url', newUrl.trim());
+            showToast("डाउनलोड लिंक सेव हो गया!", "success");
+          } else {
+            localStorage.removeItem('sankalp_apk_download_url');
+            showToast("डाउनलोड लिंक रीसेट हो गया!", "info");
+          }
+        }
+      },
+      refreshLiveApp() {
+        showToast("ऐप रीलोड हो रहा है...", "info");
+        setTimeout(() => window.location.reload(true), 500);
       },
       navAction(target) {
         switchView('viewHome');

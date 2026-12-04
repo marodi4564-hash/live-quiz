@@ -2,6 +2,10 @@ name: Build Android APK
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
 
 jobs:
   build:
@@ -29,6 +33,7 @@ jobs:
 
           mkdir -p www
           cp index.html www/
+          if [ -f questionbank.json ]; then cp questionbank.json www/; fi
           if [ -f questions.json ]; then cp questions.json www/; fi
 
           npx cap init "Sankalp Live" "com.sankalp.livequiz" --web-dir www
