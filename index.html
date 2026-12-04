@@ -361,4 +361,936 @@
         <div class="w-full h-1.5 bg-slate-900">
           <div id="quizProgressBar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-300" style="width: 10%"></div>
         </div>
-        <div class=
+        <div class="p-3.5 sm:p-4 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span id="quizQBadge" class="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 font-extrabold text-xs sm:text-sm">
+              Q 1 / 10
+            </span>
+            <div>
+              <div class="text-[11px] text-slate-400">Room: <span id="quizRoomCode" class="font-mono text-slate-200 font-bold">------</span></div>
+              <div id="quizAnsweredCounter" class="text-xs font-semibold text-emerald-400">0 / 1 answered</div>
+            </div>
+          </div>
+
+          <div id="timerCircle" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-slate-950 border-2 border-amber-400 flex flex-col items-center justify-center">
+            <span id="timerSeconds" class="font-mono text-lg sm:text-xl font-extrabold text-white leading-none">30</span>
+            <span class="text-[8px] uppercase text-slate-400 font-bold">sec</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-8 space-y-4">
+          <div class="glass-card rounded-2xl p-4 sm:p-6 space-y-4">
+            <div id="questionText" class="text-[15px] sm:text-lg font-semibold text-white leading-relaxed whitespace-pre-line">
+              Loading question...
+            </div>
+            <div id="optionsContainer" class="space-y-2.5"></div>
+            <div class="pt-2 flex items-center justify-between text-xs text-slate-400 border-t border-slate-800/80">
+              <span id="lockFeedbackText">विकल्प चुनकर लॉक करें</span>
+              <button id="btnSkipQuestion" onclick="window.appActions.submitAnswer(-1)"
+                class="px-3 py-1.5 rounded-lg bg-slate-900 active:scale-95 border border-slate-800 text-slate-300 font-semibold">
+                Skip (0)
+              </button>
+            </div>
+          </div>
+
+          <!-- EXPLANATION CARD -->
+          <div id="explanationBox" class="hidden glass-card rounded-2xl p-4 sm:p-6 border-l-4 border-l-amber-400 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-400 flex items-center gap-2">
+                <i class="fa-solid fa-lightbulb"></i> UPSC व्याख्या (Explanation)
+              </h4>
+              <span id="roundOutcomeBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full"></span>
+            </div>
+            <p id="explanationText" class="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-line"></p>
+
+            <div class="pt-3 flex items-center justify-between border-t border-slate-800/80">
+              <span id="nextStepHint" class="text-[11px] text-slate-400">अगले प्रश्न के लिए तैयार रहें</span>
+              <button id="btnHostNextQ" onclick="window.appActions.hostNextQuestion()"
+                class="hidden px-5 py-2.5 rounded-xl bg-amber-400 active:scale-95 text-slate-950 font-extrabold text-xs flex items-center gap-2 shadow-md">
+                <span>अगला प्रश्न (Next)</span>
+                <i class="fa-solid fa-arrow-right"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- LIVE STANDINGS -->
+        <div class="lg:col-span-4 glass-card rounded-2xl p-4 flex flex-col justify-between space-y-3">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-ranking-star text-amber-400"></i> Live Standings
+              </h3>
+              <span class="text-[10px] text-emerald-400 font-bold">LIVE</span>
+            </div>
+            <div id="liveLeaderboardList" class="space-y-2 max-h-64 overflow-y-auto"></div>
+          </div>
+
+          <div id="hostForceControls" class="hidden pt-2 border-t border-slate-800">
+            <button id="btnHostReveal" onclick="window.appActions.hostRevealAnswer()"
+              class="w-full py-2.5 px-3 rounded-xl bg-slate-900 active:scale-95 border border-slate-800 text-xs font-semibold text-amber-300">
+              <i class="fa-solid fa-eye mr-1"></i> Reveal Answer Now
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: FINAL PODIUM -->
+    <section id="viewResults" class="hidden space-y-5">
+      <div class="glass-card rounded-2xl p-5 sm:p-8 text-center space-y-5">
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold">
+            <i class="fa-solid fa-trophy"></i> FINAL SCOREBOARD
+          </div>
+          <h2 id="finalQuizTitle" class="text-xl sm:text-3xl font-extrabold text-white">Quiz Completed!</h2>
+        </div>
+
+        <div id="podiumContainer" class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-3xl mx-auto"></div>
+
+        <div class="max-w-3xl mx-auto text-left bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden">
+          <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-400 flex justify-between">
+            <span>Rank & Player</span>
+            <span>Stats & Score</span>
+          </div>
+          <div id="finalLeaderboardList" class="divide-y divide-slate-800/70"></div>
+        </div>
+
+        <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <button id="btnHostPlayAgain" onclick="window.appActions.hostResetLobby()"
+            class="hidden w-full sm:w-auto px-6 py-3 rounded-xl bg-amber-400 active:scale-95 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2">
+            <i class="fa-solid fa-rotate-right"></i> Play Again
+          </button>
+          <button onclick="window.appActions.toggleReviewList()"
+            class="w-full sm:w-auto px-5 py-3 rounded-xl bg-slate-800 active:scale-95 border border-slate-700 text-white font-semibold text-sm flex items-center justify-center gap-2">
+            <i class="fa-solid fa-list-check text-emerald-400"></i> Review Answers
+          </button>
+          <button onclick="window.appActions.confirmLeaveToHome()"
+            class="w-full sm:w-auto px-5 py-3 rounded-xl bg-slate-900 active:scale-95 border border-slate-800 text-slate-300 font-semibold text-sm flex items-center justify-center gap-2">
+            <i class="fa-solid fa-house"></i> Home
+          </button>
+        </div>
+
+        <div id="fullReviewContainer" class="hidden text-left space-y-3 pt-5 border-t border-slate-800">
+          <h3 class="text-base font-bold text-amber-400">उत्तर कुंजी एवं व्याख्या (Answer Key)</h3>
+          <div id="fullReviewList" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-925/95 backdrop-blur-md border-t border-slate-800 safe-bottom">
+    <div class="grid grid-cols-3 h-14">
+      <button onclick="window.appActions.navAction('host')" class="flex flex-col items-center justify-center gap-1 text-amber-400 active:scale-95">
+        <i class="fa-solid fa-crown text-base"></i>
+        <span class="text-[10px] font-bold">Host / Solo</span>
+      </button>
+      <button onclick="window.appActions.navAction('join')" class="flex flex-col items-center justify-center gap-1 text-emerald-400 active:scale-95">
+        <i class="fa-solid fa-right-to-bracket text-base"></i>
+        <span class="text-[10px] font-bold">Join Room</span>
+      </button>
+      <button onclick="window.appActions.openModal('notesModal')" class="flex flex-col items-center justify-center gap-1 text-slate-300 active:scale-95">
+        <i class="fa-solid fa-book-open text-base"></i>
+        <span class="text-[10px] font-bold">Notes</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- NOTES MODAL -->
+  <div id="notesModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-5 border border-slate-700 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-base font-extrabold text-amber-400">📚 भारतीय इतिहास के प्रमुख कर (Cheat Sheet)</h3>
+        <button onclick="window.appActions.closeModal('notesModal')" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-300 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="space-y-2.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
+        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><strong class="text-amber-300">भाग (Bhaga):</strong> उपज का मुख्य हिस्सा (सामान्यतः 1/6)। अशोक ने लुम्बिनी में इसे 1/8 किया।</div>
+        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><strong class="text-amber-300">बलि (Bali):</strong> वैदिक काल में स्वैच्छिक भेंट, मौर्य काल में धार्मिक/अतिरिक्त भूमि कर।</div>
+        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><strong class="text-amber-300">हिरण्य (Hiranya):</strong> नकद रूप में लिया जाने वाला कर।</div>
+        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><strong class="text-amber-300">खराज / उश्र / जकात / जजिया:</strong> सल्तनत काल के 4 प्रमुख शरीयत कर।</div>
+      </div>
+      <div class="pt-2 flex justify-end">
+        <button onclick="window.appActions.closeModal('notesModal')" class="px-5 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs">बंद करें</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN ENGINE SCRIPT -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const QUIZ_PACKS = {
+      history_taxes: {
+        title: "भारतीय इतिहास: कर (Taxes) एवं भू-राजस्व प्रणालियाँ",
+        questions: [
+          {
+            question: "सम्राट अशोक के रुम्मिनदेई स्तंभ अभिलेख के संदर्भ में लुम्बिनी के लिए राजस्व प्रावधान क्या थे?",
+            options: [
+              "ग्राम को 'बलि' कर से मुक्त किया और 'भाग' घटाकर 1/8 किया।",
+              "ग्राम को सभी करों से पूर्णतः मुक्त किया।",
+              "केवल 'हिरण्य' नकद कर लिया गया।",
+              "उपज का 1/4 भाग निर्धारित किया गया।"
+            ],
+            correctIndex: 0,
+            explanation: "अशोक ने लुम्बिनी में 'बलि' धार्मिक कर समाप्त किया और मुख्य राजस्व 'भाग' को 1/6 से घटाकर 1/8 कर दिया।"
+          }
+        ]
+      },
+      polity_core: {
+        title: "भारतीय राजव्यवस्था: मूल अधिकार एवं संविधान संशोधन",
+        questions: [
+          {
+            question: "निम्नलिखित में से कौन-सा मूल अधिकार केवल भारतीय नागरिकों को प्राप्त है?",
+            options: [
+              "अनुच्छेद 19 (वाक्-स्वातंत्र्य)",
+              "अनुच्छेद 14 (विधि के समक्ष समता)",
+              "अनुच्छेद 21 (प्राण एवं दैहिक स्वतंत्रता)",
+              "अनुच्छेद 20 (दोषसिद्धि के संबंध में संरक्षण)"
+            ],
+            correctIndex: 0,
+            explanation: "अनुच्छेद 15, 16, 19, 29 और 30 केवल भारतीय नागरिकों को प्राप्त हैं।"
+          }
+        ]
+      }
+    };
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'sankalp-live-capf';
+    let auth = null;
+    let db = null;
+    let currentUser = null;
+    let myUserId = 'plr-' + Math.random().toString(36).substring(2, 8);
+    let syncEngine = 'peerjs';
+
+    let currentRoomCode = null;
+    let isHost = false;
+    let roomUnsubscribe = null;
+    let roomData = null;
+    let localTimerInterval = null;
+
+    let peerInstance = null;
+    let hostConnections = [];
+    let guestConnection = null;
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getApiKey() {
+      let key = localStorage.getItem("sankalp_gemini_key");
+      if (!key) {
+        key = prompt("UPSC CAPF के लाइव सवाल जनरेट करने के लिए अपनी Gemini API Key दर्ज करें:");
+        if (key && key.trim()) {
+          key = key.trim();
+          localStorage.setItem("sankalp_gemini_key", key);
+        }
+      }
+      return key;
+    }
+
+    async function fetchOnlineCAPFQuestions() {
+      const apiKey = getApiKey();
+      if (!apiKey) {
+        showToast("API Key नहीं मिली, डिफॉल्ट इतिहास क्विज़ लोड हो रहा है।", "info");
+        return QUIZ_PACKS.history_taxes;
+      }
+
+      const promptText = `Generate 5 high-standard, authentic UPSC CAPF AC multiple-choice questions in Hindi with English technical terms in brackets. Topics: Indian Polity, Modern History, Physical Geography, and General Science.
+      Return STRICTLY a valid JSON array only (no markdown backticks).
+      Format: [{"question":"...","options":["A","B","C","D"],"correctIndex":0,"explanation":"..."}]`;
+
+      try {
+        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
+        });
+        const data = await response.json();
+        let raw = data.candidates[0].content.parts[0].text.trim().replace(/```json|```/g, "").trim();
+        const parsed = JSON.parse(raw);
+        return { title: "UPSC CAPF AC — Live AI Round", questions: parsed };
+      } catch (err) {
+        console.error("AI fetch failed:", err);
+        showToast("AI सवाल जनरेट नहीं हुए, बैकअप सवाल लोड किए गए।", "error");
+        return QUIZ_PACKS.history_taxes;
+      }
+    }
+
+    async function initAppEngine() {
+      const nameInput = document.getElementById('playerNameInput');
+      const savedName = localStorage.getItem('sankalp_player_name');
+      if (savedName) {
+        nameInput.value = savedName;
+      } else if (!nameInput.value) {
+        const randomNames = ['Jeegar', 'Sahil', 'Vikram', 'Aarav'];
+        nameInput.value = randomNames[Math.floor(Math.random() * randomNames.length)];
+      }
+      nameInput.addEventListener('change', () => {
+        if (nameInput.value.trim()) localStorage.setItem('sankalp_player_name', nameInput.value.trim());
+      });
+
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+          onAuthStateChanged(auth, (user) => {
+            if (user) {
+              currentUser = user;
+              myUserId = user.uid;
+              document.getElementById('displayUserId').textContent = myUserId.slice(0, 8);
+              syncEngine = 'firestore';
+              updateSyncBadge('Cloud Live', 'emerald');
+            }
+          });
+          return;
+        }
+      } catch (err) {
+        console.warn("Using PeerJS mode:", err);
+      }
+
+      syncEngine = 'peerjs';
+      document.getElementById('displayUserId').textContent = myUserId;
+      updateSyncBadge('P2P Live Ready', 'emerald');
+    }
+
+    function updateSyncBadge(text, color) {
+      const badgeText = document.getElementById('syncModeText');
+      const dot = document.getElementById('syncDot');
+      if (badgeText) badgeText.textContent = text;
+      if (dot) dot.className = `w-2 h-2 rounded-full bg-${color}-400 pulse-ring`;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = {
+        info: 'border-amber-500/50 bg-slate-900/95 text-amber-300',
+        success: 'border-emerald-500/50 bg-slate-900/95 text-emerald-300',
+        error: 'border-rose-500/50 bg-slate-900/95 text-rose-300'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-2xl text-xs font-semibold flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.innerHTML = `<i class="fa-solid fa-circle-info"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function switchView(viewId) {
+      ['viewHome', 'viewLobby', 'viewQuiz', 'viewResults'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(viewId).classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function getPlayerName() {
+      const val = document.getElementById('playerNameInput').value.trim();
+      if (!val) {
+        showToast('कृपया पहले अपना नाम लिखें!', 'error');
+        document.getElementById('playerNameInput').focus();
+        return null;
+      }
+      localStorage.setItem('sankalp_player_name', val);
+      return val;
+    }
+
+    async function normalizeQuestionBank() {
+      try {
+        const response = await fetch('./questionbank.json');
+        if (!response.ok) throw new Error('questionbank.json load failed');
+        const bank = await response.json();
+        if (!Array.isArray(bank.questions) || bank.questions.length === 0) throw new Error('No questions found');
+
+        const questions = bank.questions.map((item) => {
+          const sourceOptions = Array.isArray(item.options) ? item.options : [];
+          const options = sourceOptions.map((option) => option?.text?.hi || option?.text?.en || '');
+          const correctIndex = sourceOptions.findIndex((option) => option?.id === item.correct_option);
+          return {
+            question: item.question?.hi || item.question?.en || '',
+            options,
+            correctIndex: correctIndex >= 0 ? correctIndex : 0,
+            explanation: item.explanation?.hi || item.explanation?.en || ''
+          };
+        });
+
+        return { title: bank.title || 'Question Bank Quiz', questions };
+      } catch (error) {
+        showToast('questionbank.json फाइल नहीं मिली!', 'error');
+        return null;
+      }
+    }
+
+    async function getSelectedQuestions() {
+      const packKey = document.getElementById('quizPackSelect').value;
+
+      if (packKey === 'questionbank_json') return await normalizeQuestionBank();
+      if (packKey === 'ai_live_capf') {
+        showToast('AI से UPSC CAPF सवाल लोड हो रहे हैं...', 'info');
+        return await fetchOnlineCAPFQuestions();
+      }
+      if (packKey === 'custom_json') {
+        try {
+          const raw = document.getElementById('customJsonInput').value.trim();
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed) || !parsed.length) throw new Error();
+          return { title: 'Custom UPSC Live Quiz', questions: parsed };
+        } catch (error) {
+          showToast('कस्टम JSON सही नहीं है!', 'error');
+          return null;
+        }
+      }
+      return QUIZ_PACKS[packKey];
+    }
+
+    async function createRoom(isSolo = false) {
+      const playerName = getPlayerName();
+      if (!playerName) return;
+
+      const selectedPack = await getSelectedQuestions();
+      if (!selectedPack || !selectedPack.questions) return;
+
+      const timerSec = parseInt(document.getElementById('timerSettingSelect').value, 10) || 30;
+      const markingMode = document.getElementById('negativeMarkingSelect').value;
+      const roomCode = Math.floor(100000 + Math.random() * 900000).toString();
+
+      const initialRoomState = {
+        roomCode,
+        hostId: myUserId,
+        hostName: playerName,
+        title: selectedPack.title,
+        timerSeconds: timerSec,
+        markingMode,
+        status: isSolo ? 'playing' : 'waiting',
+        currentQuestionIndex: 0,
+        questionStartTime: Date.now(),
+        questionsJson: JSON.stringify(selectedPack.questions),
+        playersJson: JSON.stringify({
+          [myUserId]: {
+            id: myUserId,
+            name: playerName,
+            isHost: true,
+            score: 0,
+            correctCount: 0,
+            wrongCount: 0,
+            currentAnswer: null
+          }
+        }),
+        updatedAt: Date.now()
+      };
+
+      isHost = true;
+      currentRoomCode = roomCode;
+
+      if (isSolo) {
+        roomData = initialRoomState;
+        handleRoomStateUpdate(roomData);
+        showToast('Solo Practice शुरू!', 'success');
+        return;
+      }
+
+      if (syncEngine === 'firestore' && currentUser) {
+        try {
+          const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'quiz_rooms', roomCode);
+          await setDoc(roomRef, initialRoomState);
+          subscribeToFirestoreRoom(roomCode);
+          showToast(`Room ${roomCode} तैयार है!`, 'success');
+        } catch (err) {
+          initPeerHost(roomCode, initialRoomState);
+        }
+      } else {
+        initPeerHost(roomCode, initialRoomState);
+      }
+    }
+
+    async function joinRoom() {
+      const playerName = getPlayerName();
+      if (!playerName) return;
+
+      const codeInput = document.getElementById('joinRoomCodeInput').value.trim();
+      if (!/^\d{6}$/.test(codeInput)) {
+        showToast('6-अंकों का सही Room Code डालें', 'error');
+        return;
+      }
+
+      isHost = false;
+      currentRoomCode = codeInput;
+
+      if (syncEngine === 'firestore' && currentUser) {
+        try {
+          const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'quiz_rooms', codeInput);
+          const snap = await getDoc(roomRef);
+          if (!snap.exists()) {
+            showToast('Room नहीं मिला!', 'error');
+            return;
+          }
+          const data = snap.data();
+          const players = JSON.parse(data.playersJson || '{}');
+          players[myUserId] = {
+            id: myUserId,
+            name: playerName,
+            isHost: false,
+            score: 0,
+            correctCount: 0,
+            wrongCount: 0,
+            currentAnswer: null
+          };
+          await updateDoc(roomRef, { playersJson: JSON.stringify(players), updatedAt: Date.now() });
+          subscribeToFirestoreRoom(codeInput);
+          showToast(`Room ${codeInput} में जुड़ गए!`, 'success');
+        } catch (err) {
+          showToast('जुड़ने में त्रुटि हुई।', 'error');
+        }
+      } else {
+        initPeerGuest(codeInput, playerName);
+      }
+    }
+
+    function subscribeToFirestoreRoom(roomCode) {
+      if (!currentUser) return;
+      if (roomUnsubscribe) roomUnsubscribe();
+      const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'quiz_rooms', roomCode);
+      roomUnsubscribe = onSnapshot(roomRef, (docSnap) => {
+        if (!docSnap.exists()) return;
+        roomData = docSnap.data();
+        handleRoomStateUpdate(roomData);
+      });
+    }
+
+    function initPeerHost(roomCode, initialState) {
+      roomData = initialState;
+      handleRoomStateUpdate(roomData);
+      if (typeof Peer === 'undefined') return;
+      if (peerInstance) peerInstance.destroy();
+      peerInstance = new Peer(`sankalp-upsc-room-${roomCode}`);
+      hostConnections = [];
+
+      peerInstance.on('connection', (conn) => {
+        hostConnections.push(conn);
+        conn.on('data', (msg) => {
+          if (msg.type === 'JOIN') {
+            const players = JSON.parse(roomData.playersJson || '{}');
+            players[msg.player.id] = msg.player;
+            roomData.playersJson = JSON.stringify(players);
+            broadcastPeerState();
+          } else if (msg.type === 'SUBMIT_ANSWER') {
+            applyPlayerAnswer(msg.playerId, msg.optionIndex);
+          }
+        });
+        conn.on('open', () => conn.send({ type: 'STATE_UPDATE', roomData }));
+      });
+    }
+
+    function initPeerGuest(roomCode, playerName) {
+      if (typeof Peer === 'undefined') return;
+      if (peerInstance) peerInstance.destroy();
+      peerInstance = new Peer();
+
+      peerInstance.on('open', () => {
+        guestConnection = peerInstance.connect(`sankalp-upsc-room-${roomCode}`);
+        guestConnection.on('open', () => {
+          guestConnection.send({
+            type: 'JOIN',
+            player: { id: myUserId, name: playerName, isHost: false, score: 0, correctCount: 0, wrongCount: 0, currentAnswer: null }
+          });
+          showToast(`Room ${roomCode} से जुड़ गए!`, 'success');
+        });
+        guestConnection.on('data', (msg) => {
+          if (msg.type === 'STATE_UPDATE') {
+            roomData = msg.roomData;
+            handleRoomStateUpdate(roomData);
+          }
+        });
+      });
+    }
+
+    function broadcastPeerState() {
+      handleRoomStateUpdate(roomData);
+      hostConnections.forEach(conn => {
+        if (conn.open) conn.send({ type: 'STATE_UPDATE', roomData });
+      });
+    }
+
+    async function pushRoomUpdate(partialUpdate) {
+      if (!roomData) return;
+      Object.assign(roomData, partialUpdate, { updatedAt: Date.now() });
+
+      if (syncEngine === 'firestore' && currentUser && roomUnsubscribe) {
+        try {
+          const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'quiz_rooms', currentRoomCode);
+          await updateDoc(roomRef, partialUpdate);
+        } catch (e) { console.error(e); }
+      } else if (isHost) {
+        broadcastPeerState();
+      } else {
+        handleRoomStateUpdate(roomData);
+      }
+    }
+
+    let lastRenderedQuestionIdx = -1;
+    let lastRenderedStatus = null;
+
+    function handleRoomStateUpdate(data) {
+      if (!data) return;
+      const playersObj = JSON.parse(data.playersJson || '{}');
+      const playersList = Object.values(playersObj);
+      const questions = JSON.parse(data.questionsJson || '[]');
+      isHost = (data.hostId === myUserId);
+
+      if (data.status === 'waiting') {
+        clearInterval(localTimerInterval);
+        switchView('viewLobby');
+        document.getElementById('lobbyQuizTitle').textContent = data.title;
+        document.getElementById('lobbyQuizMeta').textContent = `${questions.length} Questions • ${data.timerSeconds}s Timer`;
+        document.getElementById('lobbyRoomCode').textContent = data.roomCode;
+        document.getElementById('lobbyPlayerCount').textContent = playersList.length;
+
+        document.getElementById('lobbyPlayersGrid').innerHTML = playersList.map(p => `
+          <div class="p-3.5 rounded-xl bg-slate-950 border ${p.id === myUserId ? 'border-amber-400' : 'border-slate-800'} flex items-center justify-between">
+            <span class="text-sm font-bold text-white">${escapeHtml(p.name)}</span>
+            ${p.isHost ? '<span class="text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded font-bold">Host</span>' : ''}
+          </div>
+        `).join('');
+
+        document.getElementById('hostStartContainer').classList.toggle('hidden', !isHost);
+        document.getElementById('guestWaitingContainer').classList.toggle('hidden', isHost);
+        lastRenderedQuestionIdx = -1;
+        lastRenderedStatus = 'waiting';
+        return;
+      }
+
+      if (data.status === 'playing' || data.status === 'revealed') {
+        switchView('viewQuiz');
+        const qIdx = data.currentQuestionIndex || 0;
+        const currentQ = questions[qIdx];
+        if (!currentQ) return;
+
+        document.getElementById('quizQBadge').textContent = `Q ${qIdx + 1} / ${questions.length}`;
+        document.getElementById('quizRoomCode').textContent = data.roomCode;
+        const pct = Math.round(((qIdx + 1) / questions.length) * 100);
+        document.getElementById('quizProgressBar').style.width = `${pct}%`;
+
+        const answeredCount = playersList.filter(p => p.currentAnswer !== null && p.currentAnswer !== undefined).length;
+        document.getElementById('quizAnsweredCounter').textContent = `${answeredCount} / ${playersList.length} answered`;
+
+        const me = playersObj[myUserId] || { currentAnswer: null };
+
+        if (lastRenderedQuestionIdx !== qIdx || lastRenderedStatus !== data.status) {
+          lastRenderedQuestionIdx = qIdx;
+          lastRenderedStatus = data.status;
+          startSynchronizedTimer(data);
+        }
+
+        renderQuestionAndOptions(currentQ, me.currentAnswer, data.status === 'revealed');
+        renderLiveLeaderboard(playersList);
+        document.getElementById('hostForceControls').classList.toggle('hidden', !isHost || data.status === 'revealed');
+
+        if (isHost && data.status === 'playing' && answeredCount === playersList.length && playersList.length > 0) {
+          hostRevealAnswer();
+        }
+        return;
+      }
+
+      if (data.status === 'finished') {
+        clearInterval(localTimerInterval);
+        switchView('viewResults');
+        renderFinalPodium(data, playersList, questions);
+        lastRenderedStatus = 'finished';
+      }
+    }
+
+    function renderQuestionAndOptions(q, myAns, isRevealed) {
+      document.getElementById('questionText').textContent = q.question;
+      const container = document.getElementById('optionsContainer');
+      const labels = ['A', 'B', 'C', 'D'];
+
+      container.innerHTML = q.options.map((optText, idx) => {
+        let btnStyle = 'bg-slate-950 border-slate-800 text-slate-200';
+        let badgeStyle = 'bg-slate-800 border-slate-700 text-slate-300';
+
+        if (!isRevealed) {
+          if (myAns === idx) {
+            btnStyle = 'bg-amber-500/20 border-amber-400 text-white';
+            badgeStyle = 'bg-amber-400 border-amber-400 text-slate-950';
+          }
+        } else {
+          if (idx === q.correctIndex) {
+            btnStyle = 'bg-emerald-500/20 border-emerald-400 text-emerald-100';
+            badgeStyle = 'bg-emerald-400 border-emerald-400 text-slate-950';
+          } else if (myAns === idx) {
+            btnStyle = 'bg-rose-500/20 border-rose-400 text-rose-200';
+            badgeStyle = 'bg-rose-500 border-rose-500 text-white';
+          }
+        }
+
+        const disabled = (myAns !== null && myAns !== undefined) || isRevealed ? 'disabled' : '';
+
+        return `
+          <button ${disabled} onclick="window.appActions.submitAnswer(${idx})"
+            class="option-btn w-full min-h-[54px] text-left p-3.5 sm:p-4 rounded-xl border ${btnStyle} flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <span class="w-7 h-7 rounded-lg border ${badgeStyle} flex items-center justify-center text-xs font-extrabold shrink-0">
+                ${labels[idx]}
+              </span>
+              <span class="text-sm font-medium leading-snug">${escapeHtml(optText)}</span>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      document.getElementById('btnSkipQuestion').classList.toggle('hidden', (myAns !== null && myAns !== undefined) || isRevealed);
+
+      const expBox = document.getElementById('explanationBox');
+      if (isRevealed) {
+        expBox.classList.remove('hidden');
+        document.getElementById('explanationText').textContent = q.explanation || 'कोई अतिरिक्त व्याख्या उपलब्ध नहीं है।';
+        document.getElementById('btnHostNextQ').classList.toggle('hidden', !isHost);
+        const outcome = document.getElementById('roundOutcomeBadge');
+        if (myAns === q.correctIndex) {
+          outcome.textContent = '+200 Correct';
+          outcome.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
+        } else if (myAns === -1 || myAns === null) {
+          outcome.textContent = 'Skipped (0)';
+          outcome.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300';
+        } else {
+          outcome.textContent = 'Wrong';
+          outcome.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300';
+        }
+      } else {
+        expBox.classList.add('hidden');
+      }
+    }
+
+    function renderLiveLeaderboard(playersList) {
+      const sorted = [...playersList].sort((a, b) => (b.score || 0) - (a.score || 0));
+      document.getElementById('liveLeaderboardList').innerHTML = sorted.map((p, idx) => `
+        <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between text-xs">
+          <div class="flex items-center gap-2">
+            <span class="font-bold text-amber-400">${idx + 1}.</span>
+            <span class="text-white font-medium">${escapeHtml(p.name)}</span>
+          </div>
+          <span class="font-mono text-amber-300 font-bold">${p.score || 0}</span>
+        </div>
+      `).join('');
+    }
+
+    function startSynchronizedTimer(data) {
+      clearInterval(localTimerInterval);
+      const timerEl = document.getElementById('timerSeconds');
+      if (data.status === 'revealed') {
+        timerEl.textContent = '0';
+        return;
+      }
+      const totalSec = data.timerSeconds || 30;
+      const startTime = data.questionStartTime || Date.now();
+
+      const tick = () => {
+        const elapsed = Math.floor((Date.now() - startTime) / 1000);
+        const remaining = Math.max(0, totalSec - elapsed);
+        timerEl.textContent = remaining;
+        if (remaining <= 0) {
+          clearInterval(localTimerInterval);
+          if (isHost && roomData && roomData.status === 'playing') hostRevealAnswer();
+        }
+      };
+      tick();
+      localTimerInterval = setInterval(tick, 500);
+    }
+
+    async function submitAnswer(optionIndex) {
+      if (!roomData || roomData.status !== 'playing') return;
+      if (syncEngine === 'peerjs' && !isHost && guestConnection) {
+        guestConnection.send({ type: 'SUBMIT_ANSWER', playerId: myUserId, optionIndex });
+        const players = JSON.parse(roomData.playersJson || '{}');
+        if (players[myUserId]) players[myUserId].currentAnswer = optionIndex;
+        roomData.playersJson = JSON.stringify(players);
+        handleRoomStateUpdate(roomData);
+        return;
+      }
+      await applyPlayerAnswer(myUserId, optionIndex);
+    }
+
+    async function applyPlayerAnswer(playerId, optionIndex) {
+      const players = JSON.parse(roomData.playersJson || '{}');
+      const player = players[playerId];
+      if (!player || player.currentAnswer !== null) return;
+
+      const questions = JSON.parse(roomData.questionsJson || '[]');
+      const currentQ = questions[roomData.currentQuestionIndex || 0];
+
+      player.currentAnswer = optionIndex;
+      if (optionIndex === currentQ.correctIndex) {
+        player.correctCount = (player.correctCount || 0) + 1;
+        player.score = (player.score || 0) + 200;
+      } else if (optionIndex !== -1) {
+        player.wrongCount = (player.wrongCount || 0) + 1;
+        if (roomData.markingMode === 'upsc') player.score = (player.score || 0) - 66;
+      }
+
+      await pushRoomUpdate({ playersJson: JSON.stringify(players) });
+    }
+
+    async function hostStartQuiz() {
+      if (!isHost || !roomData) return;
+      const players = JSON.parse(roomData.playersJson || '{}');
+      Object.values(players).forEach(p => { p.score = 0; p.correctCount = 0; p.wrongCount = 0; p.currentAnswer = null; });
+      await pushRoomUpdate({ status: 'playing', currentQuestionIndex: 0, questionStartTime: Date.now(), playersJson: JSON.stringify(players) });
+    }
+
+    async function hostRevealAnswer() {
+      if (!isHost || !roomData || roomData.status !== 'playing') return;
+      const players = JSON.parse(roomData.playersJson || '{}');
+      Object.values(players).forEach(p => { if (p.currentAnswer === null) p.currentAnswer = -1; });
+      await pushRoomUpdate({ status: 'revealed', playersJson: JSON.stringify(players) });
+    }
+
+    async function hostNextQuestion() {
+      if (!isHost || !roomData) return;
+      const questions = JSON.parse(roomData.questionsJson || '[]');
+      const nextIdx = (roomData.currentQuestionIndex || 0) + 1;
+
+      if (nextIdx >= questions.length) {
+        await pushRoomUpdate({ status: 'finished' });
+        return;
+      }
+      const players = JSON.parse(roomData.playersJson || '{}');
+      Object.values(players).forEach(p => { p.currentAnswer = null; });
+      await pushRoomUpdate({ status: 'playing', currentQuestionIndex: nextIdx, questionStartTime: Date.now(), playersJson: JSON.stringify(players) });
+    }
+
+    async function hostResetLobby() {
+      if (!isHost || !roomData) return;
+      const players = JSON.parse(roomData.playersJson || '{}');
+      Object.values(players).forEach(p => { p.score = 0; p.correctCount = 0; p.wrongCount = 0; p.currentAnswer = null; });
+      await pushRoomUpdate({ status: 'waiting', currentQuestionIndex: 0, playersJson: JSON.stringify(players) });
+    }
+
+    function renderFinalPodium(data, playersList, questions) {
+      document.getElementById('finalQuizTitle').textContent = data.title || 'Quiz Completed!';
+      const sorted = [...playersList].sort((a, b) => (b.score || 0) - (a.score || 0));
+
+      document.getElementById('podiumContainer').innerHTML = sorted.slice(0, 3).map((p, idx) => {
+        const medals = ['🥇 1st', '🥈 2nd', '🥉 3rd'];
+        return `
+          <div class="p-4 rounded-2xl bg-slate-950 border ${idx === 0 ? 'border-amber-400' : 'border-slate-800'} space-y-1">
+            <div class="text-xs font-extrabold text-amber-400">${medals[idx]}</div>
+            <div class="text-base font-bold text-white truncate">${escapeHtml(p.name)}</div>
+            <div class="font-mono text-lg font-extrabold text-emerald-400">${p.score || 0} pts</div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('finalLeaderboardList').innerHTML = sorted.map((p, idx) => `
+        <div class="px-4 py-3 flex items-center justify-between text-xs">
+          <span class="font-bold text-white">${idx + 1}. ${escapeHtml(p.name)}</span>
+          <span class="text-slate-300">✅ ${p.correctCount || 0} | ❌ ${p.wrongCount || 0} | <strong class="text-amber-300">${p.score || 0}</strong></span>
+        </div>
+      `).join('');
+
+      document.getElementById('btnHostPlayAgain').classList.toggle('hidden', !isHost);
+      document.getElementById('fullReviewContainer').classList.add('hidden');
+      const labels = ['A', 'B', 'C', 'D'];
+      document.getElementById('fullReviewList').innerHTML = questions.map((q, idx) => `
+        <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5 text-xs">
+          <div class="font-bold text-white">Q${idx + 1}. ${escapeHtml(q.question)}</div>
+          <div class="text-emerald-400 font-semibold">सही उत्तर: (${labels[q.correctIndex]}) ${escapeHtml(q.options[q.correctIndex])}</div>
+          <div class="text-slate-400">${escapeHtml(q.explanation || '')}</div>
+        </div>
+      `).join('');
+    }
+
+    window.appActions = {
+      handlePackChange() {
+        const val = document.getElementById('quizPackSelect').value;
+        document.getElementById('customQuizBox').classList.toggle('hidden', val !== 'custom_json');
+      },
+      loadSampleCustomJson() {
+        const sample = [{
+          question: "भारत के संविधान की किस अनुसूची में दलबदल विरोधी कानून (Anti-Defection Law) का प्रावधान है?",
+          options: ["आठवीं अनुसूची", "नौवीं अनुसूची", "दसवीं अनुसूची", "ग्यारहवीं अनुसूची"],
+          correctIndex: 2,
+          explanation: "52वें संविधान संशोधन अधिनियम, 1985 द्वारा दसवीं अनुसूची जोड़ी गई।"
+        }];
+        document.getElementById('customJsonInput').value = JSON.stringify(sample, null, 2);
+      },
+      addCustomQuestionFromForm() {
+        const q = document.getElementById('cqText').value.trim();
+        const opts = [0, 1, 2, 3].map(i => document.getElementById(`cqOpt${i}`).value.trim());
+        const correctIndex = parseInt(document.getElementById('cqCorrect').value, 10);
+        const explanation = document.getElementById('cqExp').value.trim();
+        if (!q || opts.some(o => !o)) {
+          showToast('प्रश्न और सभी 4 विकल्प भरें!', 'error');
+          return;
+        }
+        let arr = [];
+        try { arr = JSON.parse(document.getElementById('customJsonInput').value || '[]'); } catch (e) {}
+        arr.push({ question: q, options: opts, correctIndex, explanation });
+        document.getElementById('customJsonInput').value = JSON.stringify(arr, null, 2);
+        document.getElementById('customCountLabel').textContent = `कुल ${arr.length} प्रश्न जोड़े गए`;
+        ['cqText', 'cqOpt0', 'cqOpt1', 'cqOpt2', 'cqOpt3', 'cqExp'].forEach(id => document.getElementById(id).value = '');
+        showToast('प्रश्न जुड़ गया!', 'success');
+      },
+      createRoom,
+      joinRoom,
+      submitAnswer,
+      hostStartQuiz,
+      hostRevealAnswer,
+      hostNextQuestion,
+      hostResetLobby,
+      copyRoomCode() {
+        if (!currentRoomCode) return;
+        navigator.clipboard?.writeText(currentRoomCode);
+        showToast(`Code ${currentRoomCode} कॉपी हो गया!`, 'success');
+      },
+      shareOnWhatsApp() {
+        if (!currentRoomCode) return;
+        const msg = `🎯 *Sankalp Live UPSC Quiz* में जुड़ें!\nRoom Code: *${currentRoomCode}*`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+      },
+      toggleReviewList() {
+        document.getElementById('fullReviewContainer').classList.toggle('hidden');
+      },
+      openModal(id) { document.getElementById(id)?.classList.remove('hidden'); },
+      closeModal(id) { document.getElementById(id)?.classList.add('hidden'); },
+      resetApiKey() {
+        localStorage.removeItem('sankalp_gemini_key');
+        getApiKey();
+      },
+      navAction(target) {
+        switchView('viewHome');
+        const el = document.getElementById(target === 'join' ? 'joinSectionCard' : 'hostSectionCard');
+        el?.scrollIntoView({ behavior: 'smooth' });
+      },
+      confirmLeaveToHome() {
+        clearInterval(localTimerInterval);
+        if (roomUnsubscribe) roomUnsubscribe();
+        if (peerInstance) peerInstance.destroy();
+        roomData = null;
+        currentRoomCode = null;
+        switchView('viewHome');
+      }
+    };
+
+    initAppEngine();
+  </script>
+</body>
+</html>
