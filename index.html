@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="hi" class="dark">
+<html lang="hi" class="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b111e" />
-  <title>Sankalp Live — UPSC & CAPF Multiplayer Quiz Arena</title>
+  <meta name="theme-color" content="#142B52" />
+  <title>Sankalp Live Quiz — UPSC & CAPF Multiplayer Arena</title>
+
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & Noto Sans Devanagari -->
@@ -23,13 +24,21 @@
             sans: ['Inter', 'Noto Sans Devanagari', 'sans-serif'],
           },
           colors: {
-            slate: {
-              850: '#162032',
-              925: '#0b111e'
+            navy: {
+              50: '#f0f4f9',
+              100: '#dce5f2',
+              700: '#1c3d73',
+              800: '#142B52', // Deep Royal Navy Blue
+              900: '#0e1d38'
             },
-            amber: {
-              450: '#f59e0b'
-            }
+            gold: {
+              300: '#ebd18d',
+              400: '#e5b854',
+              500: '#D6A640', // Elegant Gold
+              600: '#b88a2a'
+            },
+            charcoal: '#202633',
+            lightbg: '#F7F8FA'
           }
         }
       }
@@ -37,17 +46,23 @@
   </script>
 
   <style>
-    * {
+    *, ::before, ::after {
+      box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
       -webkit-touch-callout: none;
     }
     html, body {
       font-family: 'Inter', 'Noto Sans Devanagari', sans-serif;
-      background-color: #0b111e;
-      color: #f8fafc;
+      background-color: #F7F8FA;
+      color: #202633;
       overflow-x: hidden;
       overscroll-behavior-y: none;
       user-select: none;
+      min-height: 100vh;
+      min-height: 100dvh;
+      width: 100%;
+      margin: 0;
+      padding: 0;
     }
     input, textarea, select {
       user-select: text;
@@ -58,15 +73,13 @@
     .safe-bottom {
       padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
     }
-    .glass-card {
-      background: rgba(22, 32, 50, 0.88);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(148, 163, 184, 0.14);
-      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
+    .card-clean {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 4px 20px -2px rgba(20, 43, 82, 0.05);
     }
     .option-btn {
-      transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease;
+      transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
     .option-btn:active:not(:disabled) {
       transform: scale(0.98);
@@ -75,46 +88,42 @@
       animation: pulse-ring 2s infinite;
     }
     @keyframes pulse-ring {
-      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5); }
-      70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+      0% { box-shadow: 0 0 0 0 rgba(214, 166, 64, 0.5); }
+      70% { box-shadow: 0 0 0 8px rgba(214, 166, 64, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(214, 166, 64, 0); }
     }
     ::-webkit-scrollbar { width: 4px; height: 4px; }
-    ::-webkit-scrollbar-track { background: #0b111e; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-track { background: #F7F8FA; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between pb-20 sm:pb-0">
 
-  <!-- NATIVE APP HEADER -->
-  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-925/95 backdrop-blur-md safe-top">
+  <!-- NATIVE LUXURY APP HEADER -->
+  <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-md safe-top">
     <div class="max-w-5xl mx-auto px-4 pb-3 flex items-center justify-between">
       <div class="flex items-center gap-3 cursor-pointer active:scale-95 transition" onclick="window.appActions.confirmLeaveToHome()">
-        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-slate-950 font-extrabold text-lg shadow-lg shadow-amber-500/25">
+        <div class="w-10 h-10 rounded-2xl bg-navy-800 text-gold-500 border border-gold-500/30 flex items-center justify-center font-extrabold text-lg shadow-md shadow-navy-800/10">
           <i class="fa-solid fa-landmark-dome"></i>
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <span class="font-extrabold tracking-tight text-lg text-white">SANKALP <span class="text-amber-400">LIVE</span></span>
-            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">CAPF AC</span>
+            <span class="font-extrabold tracking-tight text-lg text-navy-800">SANKALP <span class="text-gold-500">LIVE</span></span>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-navy-50 text-navy-800 border border-navy-100">CAPF AC</span>
           </div>
-          <p class="text-[11px] text-slate-400">UPSC Multiplayer & PYQ Arena</p>
+          <p id="welcomeGreetingText" class="text-[11px] font-medium text-slate-500">Good Morning • UPSC Arena</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
-        <div id="syncModeBadge" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-[11px] font-medium text-slate-300">
-          <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400 pulse-ring"></span>
+        <div id="syncModeBadge" class="hidden xs:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700">
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-500 pulse-ring"></span>
           <span id="syncModeText">Ready</span>
         </div>
 
-        <button onclick="window.appActions.checkForAppUpdate(true)" title="Check for App Update" class="relative w-9 h-9 rounded-xl bg-slate-900 active:scale-95 border border-slate-800 text-slate-300 hover:text-emerald-400 flex items-center justify-center transition">
-          <i class="fa-solid fa-cloud-arrow-down text-xs"></i>
-          <span id="updateBadgeDot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 bg-emerald-400 border-2 border-slate-950 rounded-full animate-ping"></span>
-        </button>
-
-        <button onclick="window.appActions.resetApiKey()" title="Change Gemini API Key" class="w-9 h-9 rounded-xl bg-slate-900 active:scale-95 border border-slate-800 text-slate-300 hover:text-amber-400 flex items-center justify-center transition">
-          <i class="fa-solid fa-key text-xs"></i>
+        <button onclick="window.appActions.toggleAppMenu()" title="Open App Menu" class="relative w-10 h-10 rounded-2xl bg-navy-800 text-white hover:text-gold-400 active:scale-95 border border-navy-900 flex items-center justify-center transition shadow-sm">
+          <i class="fa-solid fa-bars text-sm"></i>
+          <span id="updateBadgeDot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 bg-gold-500 border-2 border-white rounded-full animate-ping"></span>
         </button>
       </div>
     </div>
@@ -124,27 +133,55 @@
   <div id="toastContainer" class="fixed top-20 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-4 z-50 flex flex-col gap-2 max-w-xs w-[90%] pointer-events-none"></div>
 
   <!-- MAIN APPLICATION CONTAINER -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-3.5 sm:px-4 py-4 sm:py-7">
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3.5 sm:px-4 py-4 sm:py-6">
 
     <!-- VIEW 1: HOME -->
     <section id="viewHome" class="space-y-5">
-      <!-- PLAYER PROFILE CARD -->
-      <div class="glass-card rounded-2xl p-5 border border-slate-800 relative overflow-hidden">
-        <div class="absolute -right-10 -top-10 w-44 h-44 bg-amber-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+      <!-- WELCOME & PROFILE HEADER CARD -->
+      <div class="card-clean rounded-2xl p-5 relative overflow-hidden bg-gradient-to-r from-white via-slate-50 to-navy-50/30">
+        <div class="absolute -right-8 -top-8 w-36 h-36 bg-gold-500/10 rounded-full blur-2xl pointer-events-none"></div>
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="flex-1">
-            <label for="playerNameInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
-              आपका नाम (Player Name)
+          <div class="flex-1 space-y-1">
+            <label for="playerNameInput" class="block text-[11px] font-extrabold uppercase tracking-wider text-navy-800">
+              आपका नाम (Player Profile)
             </label>
             <div class="relative">
-              <i class="fa-solid fa-user-shield absolute left-3.5 top-1/2 -translate-y-1/2 text-amber-400"></i>
+              <i class="fa-solid fa-user-shield absolute left-3.5 top-1/2 -translate-y-1/2 text-gold-500"></i>
               <input id="playerNameInput" type="text" maxlength="20" placeholder="अपना नाम लिखें..."
-                class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950/90 border border-slate-700/90 focus:border-amber-400 focus:outline-none text-white font-semibold text-sm" />
+                class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-slate-300 focus:border-navy-800 focus:outline-none text-charcoal font-bold text-sm shadow-sm" />
             </div>
           </div>
-          <div class="flex items-center justify-between sm:flex-col sm:items-end text-xs text-slate-400 bg-slate-950/50 sm:bg-transparent px-3 py-2 sm:p-0 rounded-xl border border-slate-800/80 sm:border-0">
-            <span>ID: <code id="displayUserId" class="text-amber-300 font-mono">init...</code></span>
-            <span class="text-[11px] text-emerald-400 font-medium"><i class="fa-solid fa-circle-check mr-1"></i>Online & Offline Ready</span>
+          <div class="flex items-center justify-between sm:flex-col sm:items-end text-xs text-slate-500 bg-white sm:bg-transparent px-3 py-2 sm:p-0 rounded-xl border border-slate-200 sm:border-0 shadow-sm sm:shadow-none">
+            <span>ID: <code id="displayUserId" class="text-navy-800 font-mono font-bold">init...</code></span>
+            <span class="text-[11px] text-emerald-600 font-semibold flex items-center gap-1">
+              <i class="fa-solid fa-circle-check text-emerald-500"></i> Live Sync Ready
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- PERFORMANCE DASHBOARD -->
+      <div class="space-y-2">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-navy-800 flex items-center gap-2">
+          <i class="fa-solid fa-chart-line text-gold-500"></i>
+          Performance Dashboard
+        </h3>
+        <div class="grid grid-cols-3 gap-3">
+          <div class="card-clean rounded-2xl p-3.5 text-center space-y-1">
+            <div class="text-[10px] font-extrabold uppercase text-slate-400">Attended</div>
+            <div id="statTotalAttempted" class="text-lg sm:text-2xl font-black text-navy-800">0</div>
+            <div class="text-[10px] text-slate-500 font-medium">Questions</div>
+          </div>
+          <div class="card-clean rounded-2xl p-3.5 text-center space-y-1">
+            <div class="text-[10px] font-extrabold uppercase text-slate-400">Accuracy</div>
+            <div id="statAccuracy" class="text-lg sm:text-2xl font-black text-emerald-600">100%</div>
+            <div class="text-[10px] text-slate-500 font-medium">Precision Rate</div>
+          </div>
+          <div class="card-clean rounded-2xl p-3.5 text-center space-y-1">
+            <div class="text-[10px] font-extrabold uppercase text-slate-400">Score</div>
+            <div id="statTotalScore" class="text-lg sm:text-2xl font-black text-gold-600">0</div>
+            <div class="text-[10px] text-slate-500 font-medium">Points Earned</div>
           </div>
         </div>
       </div>
@@ -152,31 +189,37 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
 
         <!-- HOST / SOLO CARD -->
-        <div id="hostSectionCard" class="lg:col-span-7 glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-5">
+        <div id="hostSectionCard" class="lg:col-span-7 card-clean rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-5 border-t-4 border-t-gold-500">
           <div class="space-y-4">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0">
-                <i class="fa-solid fa-crown"></i>
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-navy-800 text-gold-500 flex items-center justify-center shrink-0 shadow-md">
+                  <i class="fa-solid fa-crown"></i>
+                </div>
+                <div>
+                  <h2 class="text-base sm:text-lg font-extrabold text-navy-800">नया Quiz शुरू करें (Host / Solo)</h2>
+                  <p class="text-xs text-slate-500">AI सवाल जनरेट करें या प्रामाणिक UPSC विषय चुनें</p>
+                </div>
               </div>
-              <div>
-                <h2 class="text-base sm:text-lg font-extrabold text-white">नया Quiz शुरू करें (Host / Solo)</h2>
-                <p class="text-xs text-slate-400">AI सवाल जनरेट करें या प्री-लोडेड UPSC पैक चुनें</p>
-              </div>
+              <span class="px-2.5 py-1 rounded-full bg-gold-500/15 border border-gold-500/30 text-gold-600 text-[10px] font-extrabold flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-gold-500 pulse-ring"></span>
+                LIVE ARENA
+              </span>
             </div>
 
             <!-- Quiz Topic Selection -->
             <div>
-              <label for="quizPackSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
-                1. Quiz Subject / Source (विषय चुनें)
+              <label for="quizPackSelect" class="block text-[11px] font-extrabold uppercase tracking-wider text-navy-800 mb-1.5">
+                1. Select Quiz Subject / Source (विषय चुनें)
               </label>
               <select id="quizPackSelect" onchange="window.appActions.handlePackChange()"
-                class="w-full px-3.5 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm font-medium focus:border-amber-400 focus:outline-none">
+                class="w-full px-3.5 py-3 rounded-xl bg-slate-50 border border-slate-300 text-navy-800 text-xs sm:text-sm font-bold focus:border-navy-800 focus:bg-white focus:outline-none shadow-sm transition">
                 <option value="ai_live_capf" selected>⚡ Live AI: UPSC CAPF Full Mock (All Subjects)</option>
-                <option value="history">🏛️ भारतीय इतिहास एवं स्वतंत्रता संग्राम (History)</option>
-                <option value="polity">⚖️ भारतीय राजव्यवस्था एवं संविधान (Polity)</option>
-                <option value="geography">🌍 भूगोल एवं पर्यावरण (Geography & Environment)</option>
+                <option value="history">🏛️ भारतीय इतिहास एवं स्वतंत्रता संग्राम (History PYQs)</option>
+                <option value="polity">⚖️ भारतीय राजव्यवस्था एवं संविधान (Polity PYQs)</option>
+                <option value="geography">🌍 भूगोल एवं पर्यावरण (Geography & Environment PYQs)</option>
                 <option value="science">🔬 सामान्य विज्ञान (General Science - Physics, Chem, Bio)</option>
-                <option value="economy">📈 भारतीय अर्थव्यवस्था (Indian Economy)</option>
+                <option value="economy">📈 भारतीय अर्थव्यवस्था (Indian Economy PYQs)</option>
                 <option value="current_ir">📰 समसामयिकी एवं अंतरराष्ट्रीय संबंध (Current Affairs & IR)</option>
                 <option value="maths_reasoning">🔢 गणित एवं तर्कशक्ति (Quantitative Aptitude & Maths)</option>
                 <option value="english">📖 सामान्य अंग्रेजी (General English & Grammar)</option>
@@ -187,48 +230,48 @@
             </div>
 
             <!-- Custom Question Builder -->
-            <div id="customQuizBox" class="hidden space-y-3 p-3.5 rounded-xl bg-slate-950/90 border border-slate-800">
+            <div id="customQuizBox" class="hidden space-y-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
               <div class="flex items-center justify-between">
-                <span class="text-[11px] font-bold text-amber-400 uppercase tracking-wider">Custom Builder</span>
-                <button type="button" onclick="window.appActions.loadSampleCustomJson()" class="text-xs text-sky-400 font-semibold">
+                <span class="text-[11px] font-extrabold text-navy-800 uppercase tracking-wider">Custom Builder</span>
+                <button type="button" onclick="window.appActions.loadSampleCustomJson()" class="text-xs text-navy-800 font-bold underline">
                   Load Sample
                 </button>
               </div>
               <div class="grid grid-cols-1 gap-2">
-                <input id="cqText" type="text" placeholder="प्रश्न लिखें..." aria-label="प्रश्न लिखें" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
+                <input id="cqText" type="text" placeholder="प्रश्न लिखें..." aria-label="प्रश्न लिखें" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs text-charcoal font-medium" />
                 <div class="grid grid-cols-2 gap-2">
-                  <input id="cqOpt0" type="text" placeholder="विकल्प A" aria-label="विकल्प A" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
-                  <input id="cqOpt1" type="text" placeholder="विकल्प B" aria-label="विकल्प B" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
-                  <input id="cqOpt2" type="text" placeholder="विकल्प C" aria-label="विकल्प C" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
-                  <input id="cqOpt3" type="text" placeholder="विकल्प D" aria-label="विकल्प D" class="px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
+                  <input id="cqOpt0" type="text" placeholder="विकल्प A" aria-label="विकल्प A" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs text-charcoal font-medium" />
+                  <input id="cqOpt1" type="text" placeholder="विकल्प B" aria-label="विकल्प B" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs text-charcoal font-medium" />
+                  <input id="cqOpt2" type="text" placeholder="विकल्प C" aria-label="विकल्प C" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs text-charcoal font-medium" />
+                  <input id="cqOpt3" type="text" placeholder="विकल्प D" aria-label="विकल्प D" class="px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs text-charcoal font-medium" />
                 </div>
                 <div class="flex items-center gap-2">
-                  <select id="cqCorrect" aria-label="सही विकल्प चुनें" class="px-2.5 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-amber-300">
+                  <select id="cqCorrect" aria-label="सही विकल्प चुनें" class="px-2.5 py-2 rounded-lg bg-white border border-slate-300 text-xs text-navy-800 font-bold">
                     <option value="0">सही: A</option>
                     <option value="1">सही: B</option>
                     <option value="2">सही: C</option>
                     <option value="3">सही: D</option>
                   </select>
-                  <input id="cqExp" type="text" placeholder="व्याख्या..." aria-label="व्याख्या" class="flex-1 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white" />
-                  <button type="button" onclick="window.appActions.addCustomQuestionFromForm()" class="px-3.5 py-2 rounded-lg bg-emerald-600 active:scale-95 text-white text-xs font-bold shrink-0">
+                  <input id="cqExp" type="text" placeholder="व्याख्या..." aria-label="व्याख्या" class="flex-1 px-3 py-2 rounded-lg bg-white border border-slate-300 text-xs text-charcoal font-medium" />
+                  <button type="button" onclick="window.appActions.addCustomQuestionFromForm()" class="px-3.5 py-2 rounded-lg bg-emerald-600 active:scale-95 text-white text-xs font-bold shrink-0 shadow-sm">
                     + Add
                   </button>
                 </div>
               </div>
 
               <textarea id="customJsonInput" rows="3" aria-label="Custom JSON Questions Input"
-                class="w-full p-2.5 rounded-lg bg-slate-900 border border-slate-800 font-mono text-xs text-emerald-300 focus:outline-none"
+                class="w-full p-2.5 rounded-lg bg-white border border-slate-300 font-mono text-xs text-navy-800 focus:outline-none"
                 placeholder='[{"question":"...","options":["A","B","C","D"],"correctIndex":0,"explanation":"..."}]'></textarea>
-              <div id="customCountLabel" class="text-[11px] text-slate-400"></div>
+              <div id="customCountLabel" class="text-[11px] text-slate-500 font-medium"></div>
             </div>
 
             <!-- Room Settings -->
             <div class="grid grid-cols-2 gap-3">
               <div>
-                <label for="timerSettingSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                <label for="timerSettingSelect" class="block text-[11px] font-extrabold uppercase tracking-wider text-navy-800 mb-1">
                   2. समय (Timer)
                 </label>
-                <select id="timerSettingSelect" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs sm:text-sm">
+                <select id="timerSettingSelect" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-navy-800 font-bold text-xs sm:text-sm">
                   <option value="30">⏱️ 30 सेकंड</option>
                   <option value="45">⏱️ 45 सेकंड</option>
                   <option value="20">⚡ 20 सेकंड</option>
@@ -236,10 +279,10 @@
                 </select>
               </div>
               <div>
-                <label for="negativeMarkingSelect" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                <label for="negativeMarkingSelect" class="block text-[11px] font-extrabold uppercase tracking-wider text-navy-800 mb-1">
                   3. मार्किंग
                 </label>
-                <select id="negativeMarkingSelect" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-xs sm:text-sm">
+                <select id="negativeMarkingSelect" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-navy-800 font-bold text-xs sm:text-sm">
                   <option value="upsc">🎯 UPSC (+200 / -66)</option>
                   <option value="none">✨ No Negative (+200 / 0)</option>
                 </select>
@@ -249,12 +292,12 @@
 
           <div class="pt-2 flex flex-col sm:flex-row gap-3">
             <button id="btnCreateRoom" onclick="window.appActions.createRoom(false)"
-              class="flex-1 py-3.5 px-5 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 active:scale-95 text-slate-950 font-extrabold text-sm shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2 transition">
+              class="flex-1 py-3.5 px-5 rounded-xl bg-gold-500 hover:bg-gold-600 active:scale-95 text-navy-900 font-black text-sm shadow-md flex items-center justify-center gap-2 transition">
               <i class="fa-solid fa-tower-broadcast"></i>
               <span>Create Live Room</span>
             </button>
             <button onclick="window.appActions.createRoom(true)"
-              class="py-3.5 px-5 rounded-xl bg-slate-800 active:scale-95 border border-slate-700 text-amber-300 font-bold text-sm flex items-center justify-center gap-2 transition">
+              class="py-3.5 px-5 rounded-xl bg-navy-800 hover:bg-navy-900 active:scale-95 text-gold-400 font-bold text-sm flex items-center justify-center gap-2 transition shadow-md">
               <i class="fa-solid fa-bolt"></i>
               <span>Solo Practice</span>
             </button>
@@ -262,70 +305,164 @@
         </div>
 
         <!-- JOIN A FRIEND'S ROOM -->
-        <div id="joinSectionCard" class="lg:col-span-5 glass-card rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-5">
+        <div id="joinSectionCard" class="lg:col-span-5 card-clean rounded-2xl p-5 sm:p-6 flex flex-col justify-between space-y-5 border-t-4 border-t-navy-800">
           <div class="space-y-4">
             <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
-                <i class="fa-solid fa-right-to-bracket"></i>
+              <div class="w-10 h-10 rounded-2xl bg-navy-50 text-navy-800 border border-navy-100 flex items-center justify-center shrink-0 shadow-sm">
+                <i class="fa-solid fa-right-to-bracket text-lg"></i>
               </div>
               <div>
-                <h2 class="text-base sm:text-lg font-extrabold text-white">दोस्त का Room Join करें</h2>
-                <p class="text-xs text-slate-400">6-अंकों का Room Code डालकर जुड़ें</p>
+                <h2 class="text-base sm:text-lg font-extrabold text-navy-800">दोस्त का Room Join करें</h2>
+                <p class="text-xs text-slate-500">6-अंकों का Room Code डालकर जुड़ें</p>
               </div>
             </div>
 
-            <div class="p-4 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2.5">
-              <label for="joinRoomCodeInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 text-center">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <label for="joinRoomCodeInput" class="block text-[11px] font-extrabold uppercase tracking-wider text-navy-800 text-center">
                 6-Digit Room Code
               </label>
               <input id="joinRoomCodeInput" type="tel" inputmode="numeric" maxlength="6" placeholder="000000"
-                class="w-full text-center tracking-[0.35em] font-mono text-2xl font-extrabold py-3 rounded-xl bg-slate-900 border border-slate-700 focus:border-emerald-400 focus:outline-none text-emerald-300" />
+                class="w-full text-center tracking-[0.35em] font-mono text-2xl font-black py-3 rounded-xl bg-white border border-slate-300 focus:border-navy-800 focus:outline-none text-navy-800 shadow-sm" />
             </div>
           </div>
 
           <div class="space-y-3">
             <button id="btnJoinRoom" onclick="window.appActions.joinRoom()"
-              class="w-full py-3.5 px-5 rounded-xl bg-emerald-500 active:scale-95 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition">
+              class="w-full py-3.5 px-5 rounded-xl bg-navy-800 hover:bg-navy-900 active:scale-95 text-white font-black text-sm shadow-md flex items-center justify-center gap-2 transition">
               <i class="fa-solid fa-users-rays"></i>
               <span>Join Live Room</span>
             </button>
 
             <button onclick="window.appActions.openModal('notesModal')"
-              class="w-full py-3 px-4 rounded-xl bg-slate-900 active:scale-95 border border-slate-800 text-xs font-semibold text-amber-300 flex items-center justify-center gap-2 transition">
-              <i class="fa-solid fa-book-open"></i>
+              class="w-full py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 border border-slate-300 text-xs font-bold text-navy-800 flex items-center justify-center gap-2 transition">
+              <i class="fa-solid fa-book-open text-gold-600"></i>
               <span>रिवीजन नोट्स: भारतीय इतिहास के कर</span>
             </button>
           </div>
         </div>
 
       </div>
+
+      <!-- EXPLORE CATEGORIES SECTION -->
+      <div class="space-y-3 pt-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-navy-800 flex items-center gap-2">
+            <i class="fa-solid fa-layer-group text-gold-500"></i>
+            Explore Subjects & Categories
+          </h3>
+          <span class="text-[11px] font-bold text-slate-500">Tap to Start</span>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+          <button onclick="window.appActions.selectCategory('history')" class="card-clean rounded-2xl p-3.5 text-left hover:border-gold-500 active:scale-95 transition group flex flex-col justify-between h-28">
+            <span class="w-8 h-8 rounded-xl bg-amber-50 text-gold-600 flex items-center justify-center font-bold text-sm">
+              <i class="fa-solid fa-landmark"></i>
+            </span>
+            <span class="block">
+              <span class="block text-xs font-extrabold text-navy-800 group-hover:text-gold-600 transition">History (इतिहास)</span>
+              <span class="block text-[10px] text-slate-500 font-medium">UPSC CAPF PYQs</span>
+            </span>
+          </button>
+
+          <button onclick="window.appActions.selectCategory('polity')" class="card-clean rounded-2xl p-3.5 text-left hover:border-navy-800 active:scale-95 transition group flex flex-col justify-between h-28">
+            <span class="w-8 h-8 rounded-xl bg-navy-50 text-navy-800 flex items-center justify-center font-bold text-sm">
+              <i class="fa-solid fa-scale-balanced"></i>
+            </span>
+            <span class="block">
+              <span class="block text-xs font-extrabold text-navy-800 group-hover:text-navy-700 transition">Polity (राजव्यवस्था)</span>
+              <span class="block text-[10px] text-slate-500 font-medium">Constitution & Art.</span>
+            </span>
+          </button>
+
+          <button onclick="window.appActions.selectCategory('geography')" class="card-clean rounded-2xl p-3.5 text-left hover:border-emerald-500 active:scale-95 transition group flex flex-col justify-between h-28">
+            <span class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold text-sm">
+              <i class="fa-solid fa-earth-asia"></i>
+            </span>
+            <span class="block">
+              <span class="block text-xs font-extrabold text-navy-800 group-hover:text-emerald-600 transition">Geography (भूगोल)</span>
+              <span class="block text-[10px] text-slate-500 font-medium">Physical & Environment</span>
+            </span>
+          </button>
+
+          <button onclick="window.appActions.selectCategory('science')" class="card-clean rounded-2xl p-3.5 text-left hover:border-sky-500 active:scale-95 transition group flex flex-col justify-between h-28">
+            <span class="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center font-bold text-sm">
+              <i class="fa-solid fa-microscope"></i>
+            </span>
+            <span class="block">
+              <span class="block text-xs font-extrabold text-navy-800 group-hover:text-sky-600 transition">General Science</span>
+              <span class="block text-[10px] text-slate-500 font-medium">Physics, Chem, Bio</span>
+            </span>
+          </button>
+
+          <button onclick="window.appActions.selectCategory('economy')" class="card-clean rounded-2xl p-3.5 text-left hover:border-indigo-500 active:scale-95 transition group flex flex-col justify-between h-28">
+            <span class="w-8 h-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-sm">
+              <i class="fa-solid fa-chart-pie"></i>
+            </span>
+            <span class="block">
+              <span class="block text-xs font-extrabold text-navy-800 group-hover:text-indigo-600 transition">Indian Economy</span>
+              <span class="block text-[10px] text-slate-500 font-medium">RBI & Monetary Policy</span>
+            </span>
+          </button>
+
+          <button onclick="window.appActions.selectCategory('current_ir')" class="card-clean rounded-2xl p-3.5 text-left hover:border-rose-500 active:scale-95 transition group flex flex-col justify-between h-28">
+            <span class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center font-bold text-sm">
+              <i class="fa-solid fa-newspaper"></i>
+            </span>
+            <span class="block">
+              <span class="block text-xs font-extrabold text-navy-800 group-hover:text-rose-600 transition">Current Affairs & IR</span>
+              <span class="block text-[10px] text-slate-500 font-medium">Global & National</span>
+            </span>
+          </button>
+
+          <button onclick="window.appActions.selectCategory('maths_reasoning')" class="card-clean rounded-2xl p-3.5 text-left hover:border-purple-500 active:scale-95 transition group flex flex-col justify-between h-28">
+            <span class="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold text-sm">
+              <i class="fa-solid fa-calculator"></i>
+            </span>
+            <span class="block">
+              <span class="block text-xs font-extrabold text-navy-800 group-hover:text-purple-600 transition">Maths & Aptitude</span>
+              <span class="block text-[10px] text-slate-500 font-medium">Reasoning & Logic</span>
+            </span>
+          </button>
+
+          <button onclick="window.appActions.selectCategory('defence')" class="card-clean rounded-2xl p-3.5 text-left hover:border-teal-500 active:scale-95 transition group flex flex-col justify-between h-28">
+            <span class="w-8 h-8 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center font-bold text-sm">
+              <i class="fa-solid fa-shield-halved"></i>
+            </span>
+            <span class="block">
+              <span class="block text-xs font-extrabold text-navy-800 group-hover:text-teal-600 transition">Defence & Security</span>
+              <span class="block text-[10px] text-slate-500 font-medium">CAPF & Forces</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
     </section>
 
     <!-- VIEW 2: WAITING LOBBY -->
     <section id="viewLobby" class="hidden space-y-5">
-      <div class="glass-card rounded-2xl p-5 sm:p-8 border border-slate-800">
-        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-5 pb-5 border-b border-slate-800">
+      <div class="card-clean rounded-2xl p-5 sm:p-8">
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-5 pb-5 border-b border-slate-200">
           <div class="space-y-1.5">
-            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold">
-              <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-500/15 border border-gold-500/30 text-gold-600 text-xs font-extrabold">
+              <span class="w-2 h-2 rounded-full bg-gold-500 animate-ping"></span>
               WAITING LOBBY
             </div>
-            <h2 id="lobbyQuizTitle" class="text-lg sm:text-2xl font-extrabold text-white">Quiz Title</h2>
-            <p id="lobbyQuizMeta" class="text-xs text-slate-400">10 Questions • 30s Timer</p>
+            <h2 id="lobbyQuizTitle" class="text-lg sm:text-2xl font-black text-navy-800">Quiz Title</h2>
+            <p id="lobbyQuizMeta" class="text-xs text-slate-500 font-medium">10 Questions • 30s Timer</p>
           </div>
 
-          <div class="w-full md:w-auto bg-slate-950 border border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row items-center gap-4">
+          <div class="w-full md:w-auto bg-slate-50 border border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center gap-4">
             <div class="text-center sm:text-left">
-              <div class="text-[10px] font-bold uppercase tracking-widest text-slate-400">ROOM CODE</div>
-              <div id="lobbyRoomCode" class="font-mono text-3xl font-extrabold tracking-widest text-amber-400">------</div>
+              <div class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400">ROOM CODE</div>
+              <div id="lobbyRoomCode" class="font-mono text-3xl font-black tracking-widest text-navy-800">------</div>
             </div>
             <div class="flex items-center gap-2 w-full sm:w-auto justify-center">
               <button onclick="window.appActions.copyRoomCode()"
-                class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-slate-800 active:scale-95 border border-slate-700 text-xs font-bold text-white flex items-center justify-center gap-1.5">
-                <i class="fa-regular fa-copy text-amber-400"></i> Copy
+                class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-navy-800 hover:bg-slate-50 active:scale-95 flex items-center justify-center gap-1.5 shadow-sm">
+                <i class="fa-regular fa-copy text-gold-600"></i> Copy
               </button>
               <button onclick="window.appActions.shareOnWhatsApp()"
-                class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-emerald-600 active:scale-95 text-xs font-bold text-white flex items-center justify-center gap-1.5">
+                class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-emerald-600 active:scale-95 text-xs font-bold text-white flex items-center justify-center gap-1.5 shadow-sm">
                 <i class="fa-brands fa-whatsapp text-sm"></i> Share
               </button>
             </div>
@@ -334,31 +471,31 @@
 
         <div class="py-5 space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
-              <i class="fa-solid fa-users text-emerald-400"></i>
-              Players (<span id="lobbyPlayerCount">1</span>)
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-navy-800 flex items-center gap-2">
+              <i class="fa-solid fa-users text-emerald-600"></i>
+              Connected Players (<span id="lobbyPlayerCount">1</span>)
             </h3>
           </div>
           <div id="lobbyPlayersGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5"></div>
         </div>
 
-        <div class="pt-4 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3">
           <button onclick="window.appActions.confirmLeaveToHome()"
-            class="w-full sm:w-auto px-4 py-3 rounded-xl bg-slate-800 active:scale-95 text-slate-300 text-xs font-semibold flex items-center justify-center gap-2">
+            class="w-full sm:w-auto px-4 py-3 rounded-xl bg-slate-100 active:scale-95 text-slate-700 text-xs font-bold flex items-center justify-center gap-2 border border-slate-300">
             <i class="fa-solid fa-arrow-left"></i> Leave Room
           </button>
 
           <div id="hostStartContainer" class="w-full sm:w-auto">
             <button onclick="window.appActions.hostStartQuiz()"
-              class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 active:scale-95 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2">
+              class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-gold-500 hover:bg-gold-600 active:scale-95 text-navy-900 font-black text-sm shadow-md flex items-center justify-center gap-2">
               <i class="fa-solid fa-play"></i>
               <span>Start Live Quiz</span>
             </button>
           </div>
 
           <div id="guestWaitingContainer" class="hidden w-full sm:w-auto text-center">
-            <div class="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-slate-950 border border-slate-800 text-xs font-semibold text-amber-300">
-              <i class="fa-solid fa-spinner fa-spin"></i>
+            <div class="inline-flex items-center gap-2 px-4 py-3 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-navy-800">
+              <i class="fa-solid fa-spinner fa-spin text-gold-600"></i>
               <span>Host के शुरू करने की प्रतीक्षा है...</span>
             </div>
           </div>
@@ -369,58 +506,58 @@
     <!-- VIEW 3: LIVE QUIZ GAMEPLAY -->
     <section id="viewQuiz" class="hidden space-y-4">
       <!-- TOP QUIZ HUD + PROGRESS BAR -->
-      <div class="glass-card rounded-2xl overflow-hidden">
-        <div class="w-full h-1.5 bg-slate-900">
-          <div id="quizProgressBar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-300" style="width: 10%"></div>
+      <div class="card-clean rounded-2xl overflow-hidden">
+        <div class="w-full h-2 bg-slate-100">
+          <div id="quizProgressBar" class="h-full bg-gradient-to-r from-navy-800 to-gold-500 transition-all duration-300" style="width: 10%"></div>
         </div>
         <div class="p-3.5 sm:p-4 flex items-center justify-between gap-3">
           <div class="flex items-center gap-3">
-            <span id="quizQBadge" class="px-3 py-1.5 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 font-extrabold text-xs sm:text-sm">
+            <span id="quizQBadge" class="px-3 py-1.5 rounded-xl bg-navy-50 border border-navy-100 text-navy-800 font-black text-xs sm:text-sm">
               Q 1 / 10
             </span>
             <div>
-              <div class="text-[11px] text-slate-400">Room: <span id="quizRoomCode" class="font-mono text-slate-200 font-bold">------</span></div>
-              <div id="quizAnsweredCounter" class="text-xs font-semibold text-emerald-400">0 / 1 answered</div>
+              <div class="text-[11px] text-slate-500 font-medium">Room: <span id="quizRoomCode" class="font-mono text-navy-800 font-bold">------</span></div>
+              <div id="quizAnsweredCounter" class="text-xs font-bold text-emerald-600">0 / 1 answered</div>
             </div>
           </div>
 
-          <div id="timerCircle" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-slate-950 border-2 border-amber-400 flex flex-col items-center justify-center">
-            <span id="timerSeconds" class="font-mono text-lg sm:text-xl font-extrabold text-white leading-none">30</span>
-            <span class="text-[8px] uppercase text-slate-400 font-bold">sec</span>
+          <div id="timerCircle" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-navy-800 border-2 border-gold-500 flex flex-col items-center justify-center shadow-md">
+            <span id="timerSeconds" class="font-mono text-lg sm:text-xl font-black text-white leading-none">30</span>
+            <span class="text-[8px] uppercase text-gold-300 font-bold">sec</span>
           </div>
         </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
         <div class="lg:col-span-8 space-y-4">
-          <div class="glass-card rounded-2xl p-4 sm:p-6 space-y-4">
-            <div id="questionText" class="text-[15px] sm:text-lg font-semibold text-white leading-relaxed whitespace-pre-line">
+          <div class="card-clean rounded-2xl p-4 sm:p-6 space-y-4 border-t-4 border-t-navy-800">
+            <div id="questionText" class="text-[15px] sm:text-lg font-bold text-charcoal leading-relaxed whitespace-pre-line">
               Loading question...
             </div>
             <div id="optionsContainer" class="space-y-2.5"></div>
-            <div class="pt-2 flex items-center justify-between text-xs text-slate-400 border-t border-slate-800/80">
-              <span id="lockFeedbackText">विकल्प चुनकर लॉक करें</span>
+            <div class="pt-2 flex items-center justify-between text-xs text-slate-500 border-t border-slate-200">
+              <span id="lockFeedbackText" class="font-medium">विकल्प चुनकर उत्तर लॉक करें</span>
               <button id="btnSkipQuestion" onclick="window.appActions.submitAnswer(-1)"
-                class="px-3 py-1.5 rounded-lg bg-slate-900 active:scale-95 border border-slate-800 text-slate-300 font-semibold">
+                class="px-3.5 py-1.5 rounded-xl bg-slate-100 active:scale-95 border border-slate-300 text-slate-700 font-bold hover:bg-slate-200">
                 Skip (0)
               </button>
             </div>
           </div>
 
           <!-- EXPLANATION CARD -->
-          <div id="explanationBox" class="hidden glass-card rounded-2xl p-4 sm:p-6 border-l-4 border-l-amber-400 space-y-3">
+          <div id="explanationBox" class="hidden card-clean rounded-2xl p-4 sm:p-6 border-l-4 border-l-gold-500 space-y-3 bg-gradient-to-br from-white to-amber-50/20">
             <div class="flex items-center justify-between">
-              <h4 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-amber-400 flex items-center gap-2">
-                <i class="fa-solid fa-lightbulb"></i> UPSC व्याख्या (Explanation)
+              <h4 class="text-xs sm:text-sm font-black uppercase tracking-wider text-navy-800 flex items-center gap-2">
+                <i class="fa-solid fa-lightbulb text-gold-500"></i> UPSC व्याख्या (Explanation)
               </h4>
-              <span id="roundOutcomeBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full"></span>
+              <span id="roundOutcomeBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full"></span>
             </div>
-            <p id="explanationText" class="text-xs sm:text-sm text-slate-200 leading-relaxed whitespace-pre-line"></p>
+            <p id="explanationText" class="text-xs sm:text-sm text-charcoal leading-relaxed whitespace-pre-line font-medium"></p>
 
-            <div class="pt-3 flex items-center justify-between border-t border-slate-800/80">
-              <span id="nextStepHint" class="text-[11px] text-slate-400">अगले प्रश्न के लिए तैयार रहें</span>
+            <div class="pt-3 flex items-center justify-between border-t border-slate-200">
+              <span id="nextStepHint" class="text-[11px] text-slate-500 font-medium">अगले प्रश्न के लिए तैयार रहें</span>
               <button id="btnHostNextQ" onclick="window.appActions.hostNextQuestion()"
-                class="hidden px-5 py-2.5 rounded-xl bg-amber-400 active:scale-95 text-slate-950 font-extrabold text-xs flex items-center gap-2 shadow-md">
+                class="hidden px-5 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-600 active:scale-95 text-navy-900 font-black text-xs flex items-center gap-2 shadow-md">
                 <span>अगला प्रश्न (Next)</span>
                 <i class="fa-solid fa-arrow-right"></i>
               </button>
@@ -429,20 +566,20 @@
         </div>
 
         <!-- LIVE STANDINGS -->
-        <div class="lg:col-span-4 glass-card rounded-2xl p-4 flex flex-col justify-between space-y-3">
+        <div class="lg:col-span-4 card-clean rounded-2xl p-4 flex flex-col justify-between space-y-3">
           <div class="space-y-2.5">
-            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
-                <i class="fa-solid fa-ranking-star text-amber-400"></i> Live Standings
+            <div class="flex items-center justify-between border-b border-slate-200 pb-2">
+              <h3 class="text-xs font-black uppercase tracking-wider text-navy-800 flex items-center gap-1.5">
+                <i class="fa-solid fa-ranking-star text-gold-500"></i> Live Standings
               </h3>
-              <span class="text-[10px] text-emerald-400 font-bold">LIVE</span>
+              <span class="text-[10px] text-emerald-600 font-extrabold">LIVE</span>
             </div>
             <div id="liveLeaderboardList" class="space-y-2 max-h-64 overflow-y-auto"></div>
           </div>
 
-          <div id="hostForceControls" class="hidden pt-2 border-t border-slate-800">
+          <div id="hostForceControls" class="hidden pt-2 border-t border-slate-200">
             <button id="btnHostReveal" onclick="window.appActions.hostRevealAnswer()"
-              class="w-full py-2.5 px-3 rounded-xl bg-slate-900 active:scale-95 border border-slate-800 text-xs font-semibold text-amber-300">
+              class="w-full py-2.5 px-3 rounded-xl bg-navy-800 hover:bg-navy-900 active:scale-95 text-gold-400 text-xs font-bold shadow-sm">
               <i class="fa-solid fa-eye mr-1"></i> Reveal Answer Now
             </button>
           </div>
@@ -452,41 +589,41 @@
 
     <!-- VIEW 4: FINAL PODIUM -->
     <section id="viewResults" class="hidden space-y-5">
-      <div class="glass-card rounded-2xl p-5 sm:p-8 text-center space-y-5">
+      <div class="card-clean rounded-2xl p-5 sm:p-8 text-center space-y-5 border-t-4 border-t-gold-500">
         <div class="space-y-1.5">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-gold-500/15 border border-gold-500/30 text-gold-600 text-xs font-black">
             <i class="fa-solid fa-trophy"></i> FINAL SCOREBOARD
           </div>
-          <h2 id="finalQuizTitle" class="text-xl sm:text-3xl font-extrabold text-white">Quiz Completed!</h2>
+          <h2 id="finalQuizTitle" class="text-xl sm:text-3xl font-black text-navy-800">Quiz Completed!</h2>
         </div>
 
         <div id="podiumContainer" class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-3xl mx-auto"></div>
 
-        <div class="max-w-3xl mx-auto text-left bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden">
-          <div class="px-4 py-2.5 bg-slate-900 border-b border-slate-800 text-[11px] font-bold uppercase tracking-wider text-slate-400 flex justify-between">
+        <div class="max-w-3xl mx-auto text-left bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
+          <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500 flex justify-between">
             <span>Rank & Player</span>
             <span>Stats & Score</span>
           </div>
-          <div id="finalLeaderboardList" class="divide-y divide-slate-800/70"></div>
+          <div id="finalLeaderboardList" class="divide-y divide-slate-100"></div>
         </div>
 
         <div class="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
           <button id="btnHostPlayAgain" onclick="window.appActions.hostResetLobby()"
-            class="hidden w-full sm:w-auto px-6 py-3 rounded-xl bg-amber-400 active:scale-95 text-slate-950 font-extrabold text-sm flex items-center justify-center gap-2">
+            class="hidden w-full sm:w-auto px-6 py-3 rounded-xl bg-gold-500 hover:bg-gold-600 active:scale-95 text-navy-900 font-black text-sm flex items-center justify-center gap-2 shadow-md">
             <i class="fa-solid fa-rotate-right"></i> Play Again
           </button>
           <button onclick="window.appActions.toggleReviewList()"
-            class="w-full sm:w-auto px-5 py-3 rounded-xl bg-slate-800 active:scale-95 border border-slate-700 text-white font-semibold text-sm flex items-center justify-center gap-2">
-            <i class="fa-solid fa-list-check text-emerald-400"></i> Review Answers
+            class="w-full sm:w-auto px-5 py-3 rounded-xl bg-navy-800 hover:bg-navy-900 active:scale-95 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-sm">
+            <i class="fa-solid fa-list-check text-gold-400"></i> Review Answers
           </button>
           <button onclick="window.appActions.confirmLeaveToHome()"
-            class="w-full sm:w-auto px-5 py-3 rounded-xl bg-slate-900 active:scale-95 border border-slate-800 text-slate-300 font-semibold text-sm flex items-center justify-center gap-2">
+            class="w-full sm:w-auto px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 border border-slate-300 text-slate-800 font-bold text-sm flex items-center justify-center gap-2">
             <i class="fa-solid fa-house"></i> Home
           </button>
         </div>
 
-        <div id="fullReviewContainer" class="hidden text-left space-y-3 pt-5 border-t border-slate-800">
-          <h3 class="text-base font-bold text-amber-400">उत्तर कुंजी एवं व्याख्या (Answer Key)</h3>
+        <div id="fullReviewContainer" class="hidden text-left space-y-3 pt-5 border-t border-slate-200">
+          <h3 class="text-base font-black text-navy-800">उत्तर कुंजी एवं व्याख्या (Answer Key)</h3>
           <div id="fullReviewList" class="space-y-3"></div>
         </div>
       </div>
@@ -494,75 +631,79 @@
 
   </main>
 
-  <!-- MOBILE BOTTOM NAVIGATION BAR -->
-  <nav class="sm:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-925/95 backdrop-blur-md border-t border-slate-800 safe-bottom">
-    <div class="grid grid-cols-3 h-14">
-      <button onclick="window.appActions.navAction('host')" class="flex flex-col items-center justify-center gap-1 text-amber-400 active:scale-95">
-        <i class="fa-solid fa-crown text-base"></i>
-        <span class="text-[10px] font-bold">Host / Solo</span>
+  <!-- FIXED ELEGANT BOTTOM NAVIGATION BAR -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 safe-bottom shadow-lg">
+    <div class="max-w-md mx-auto grid grid-cols-4 h-14">
+      <button onclick="window.appActions.switchTab('home')" class="flex flex-col items-center justify-center gap-0.5 text-navy-800 active:scale-95 transition">
+        <i class="fa-solid fa-house text-base text-navy-800"></i>
+        <span class="text-[10px] font-extrabold text-navy-800">Home</span>
       </button>
-      <button onclick="window.appActions.navAction('join')" class="flex flex-col items-center justify-center gap-1 text-emerald-400 active:scale-95">
-        <i class="fa-solid fa-right-to-bracket text-base"></i>
-        <span class="text-[10px] font-bold">Join Room</span>
+      <button onclick="window.appActions.switchTab('live')" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-gold-600 active:scale-95 transition">
+        <i class="fa-solid fa-tower-broadcast text-base"></i>
+        <span class="text-[10px] font-bold">Live Quiz</span>
       </button>
-      <button onclick="window.appActions.openModal('notesModal')" class="flex flex-col items-center justify-center gap-1 text-slate-300 active:scale-95">
+      <button onclick="window.appActions.switchTab('practice')" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-gold-600 active:scale-95 transition">
         <i class="fa-solid fa-book-open text-base"></i>
-        <span class="text-[10px] font-bold">Notes</span>
+        <span class="text-[10px] font-bold">Practice</span>
+      </button>
+      <button onclick="window.appActions.switchTab('profile')" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-navy-800 active:scale-95 transition">
+        <i class="fa-solid fa-circle-user text-base"></i>
+        <span class="text-[10px] font-bold">Profile</span>
       </button>
     </div>
   </nav>
 
   <!-- NOTES MODAL -->
-  <div id="notesModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-card rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-5 border border-slate-700 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h3 class="text-base font-extrabold text-amber-400">📚 भारतीय इतिहास के प्रमुख कर (Cheat Sheet)</h3>
-        <button onclick="window.appActions.closeModal('notesModal')" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-300 flex items-center justify-center">
+  <div id="notesModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card-clean rounded-2xl max-w-2xl w-full max-h-[85vh] overflow-y-auto p-5 space-y-4 shadow-2xl border-t-4 border-t-gold-500">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="text-base font-black text-navy-800">📚 भारतीय इतिहास के प्रमुख कर (Cheat Sheet)</h3>
+        <button onclick="window.appActions.closeModal('notesModal')" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
-      <div class="space-y-2.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
-        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><strong class="text-amber-300">भाग (Bhaga):</strong> उपज का मुख्य हिस्सा (सामान्यतः 1/6)। अशोक ने लुम्बिनी में इसे 1/8 किया।</div>
-        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><strong class="text-amber-300">बलि (Bali):</strong> वैदिक काल में स्वैच्छिक भेंट, मौर्य काल में धार्मिक/अतिरिक्त भूमि कर।</div>
-        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><strong class="text-amber-300">हिरण्य (Hiranya):</strong> नकद रूप में लिया जाने वाला कर।</div>
-        <div class="p-3 rounded-xl bg-slate-950 border border-slate-800"><strong class="text-amber-300">खराज / उश्र / जकात / जजिया:</strong> सल्तनत काल के 4 प्रमुख शरीयत कर।</div>
+      <div class="space-y-2.5 text-xs sm:text-sm text-charcoal leading-relaxed font-medium">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><strong class="text-navy-800">भाग (Bhaga):</strong> उपज का मुख्य हिस्सा (सामान्यतः 1/6)। अशोक ने लुम्बिनी में इसे 1/8 किया।</div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><strong class="text-navy-800">बलि (Bali):</strong> वैदिक काल में स्वैच्छिक भेंट, मौर्य काल में धार्मिक/अतिरिक्त भूमि कर।</div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><strong class="text-navy-800">हिरण्य (Hiranya):</strong> नकद रूप में लिया जाने वाला कर।</div>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><strong class="text-navy-800">खराज / उश्र / जकात / जजिया:</strong> सल्तनत काल के 4 प्रमुख शरीयत कर।</div>
       </div>
       <div class="pt-2 flex justify-end">
-        <button onclick="window.appActions.closeModal('notesModal')" class="px-5 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-bold text-xs">बंद करें</button>
+        <button onclick="window.appActions.closeModal('notesModal')" class="px-5 py-2.5 rounded-xl bg-navy-800 text-white font-bold text-xs shadow-sm">बंद करें</button>
       </div>
     </div>
   </div>
 
   <!-- IN-APP UPDATE MODAL -->
-  <div id="updateModal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-card rounded-2xl max-w-md w-full p-5 border border-slate-700 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+  <div id="updateModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card-clean rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl border-t-4 border-t-emerald-500">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
         <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center text-base font-bold">
+          <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center text-base font-bold">
             <i class="fa-solid fa-cloud-arrow-down"></i>
           </div>
           <div>
-            <h3 class="text-sm font-extrabold text-white">In-App Update Available</h3>
-            <p class="text-[10px] text-slate-400">Sankalp Live Version 2.0.0</p>
+            <h3 class="text-sm font-black text-navy-800">In-App Update Available</h3>
+            <p class="text-[10px] text-slate-500 font-medium">Sankalp Live Version 2.0.0</p>
           </div>
         </div>
-        <button onclick="window.appActions.closeModal('updateModal')" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-300 flex items-center justify-center">
+        <button onclick="window.appActions.closeModal('updateModal')" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
       <div class="space-y-3">
-        <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-300 space-y-2">
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-charcoal space-y-2">
           <div class="flex items-center justify-between">
-            <span class="font-extrabold text-amber-400 text-xs">🚀 What's New in v2.0:</span>
-            <button onclick="window.appActions.setApkDownloadUrl()" class="text-[10px] text-sky-400 hover:underline font-semibold flex items-center gap-1">
+            <span class="font-black text-navy-800 text-xs">🚀 What's New in v2.0:</span>
+            <button onclick="window.appActions.setApkDownloadUrl()" class="text-[10px] text-navy-800 hover:underline font-bold flex items-center gap-1">
               <i class="fa-solid fa-gear text-[9px]"></i> Set APK Link
             </button>
           </div>
-          <p class="text-slate-300 text-[11px] leading-relaxed">
+          <p class="text-slate-600 text-[11px] leading-relaxed font-medium">
             नया अपडेट उपलब्ध है! इसमें सभी UPSC CAPF AC विषय तथा प्रामाणिक Previous Year Questions (PYQs) जोड़े गए हैं।
           </p>
-          <ul class="list-disc list-inside space-y-1 text-slate-400 text-[11px] pt-1">
+          <ul class="list-disc list-inside space-y-1 text-slate-600 text-[11px] font-medium pt-1">
             <li>UPSC CAPF All Subjects (History, Polity, Geography, Science, Economy, Maths, English, Defence)</li>
             <li>Year-wise Authentic PYQs (2020-2023)</li>
             <li>Multiplayer & Live AI Quiz Improvements</li>
@@ -571,14 +712,89 @@
       </div>
 
       <div class="pt-1 flex flex-col sm:flex-row gap-2.5">
-        <button onclick="window.appActions.downloadLatestApk()" class="flex-1 py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-400 to-teal-500 active:scale-95 text-slate-950 font-extrabold text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20">
+        <button onclick="window.appActions.downloadLatestApk()" class="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-black text-xs flex items-center justify-center gap-2 shadow-sm">
           <i class="fa-solid fa-download"></i>
           <span>Download Update (APK)</span>
         </button>
-        <button onclick="window.appActions.refreshLiveApp()" class="py-3 px-4 rounded-xl bg-slate-800 active:scale-95 border border-slate-700 text-amber-300 font-bold text-xs flex items-center justify-center gap-1.5">
+        <button onclick="window.appActions.refreshLiveApp()" class="py-3 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 border border-slate-300 text-navy-800 font-bold text-xs flex items-center justify-center gap-1.5">
           <i class="fa-solid fa-rotate"></i>
           <span>Reload Live App</span>
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAVIGATION DRAWER / PROFILE MENU -->
+  <div id="appDrawerMenu" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm transition-opacity" onclick="window.appActions.toggleAppMenu(false)">
+    <div class="fixed top-0 right-0 bottom-0 w-80 max-w-[85vw] bg-white border-l border-slate-200 p-5 flex flex-col justify-between shadow-2xl overflow-y-auto" onclick="event.stopPropagation()">
+      <div class="space-y-5">
+        <!-- Drawer Header -->
+        <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-navy-800 text-gold-400 flex items-center justify-center font-extrabold text-lg shadow-sm">
+              <i class="fa-solid fa-user-shield"></i>
+            </div>
+            <div>
+              <div id="menuPlayerNameDisplay" class="font-black text-navy-800 text-sm truncate max-w-[150px]">Player</div>
+              <div class="text-[10px] text-slate-500 font-mono font-medium">ID: <span id="menuPlayerIdDisplay" class="text-gold-600 font-bold">init...</span></div>
+            </div>
+          </div>
+          <button onclick="window.appActions.toggleAppMenu(false)" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <!-- Drawer Options -->
+        <div class="space-y-2 text-xs font-bold">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-2 py-0.5">Quick Navigation</div>
+
+          <button onclick="window.appActions.toggleAppMenu(false); window.appActions.navAction('host');"
+            class="w-full p-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-navy-800 flex items-center gap-3 active:scale-98 transition">
+            <i class="fa-solid fa-crown text-gold-500 text-sm"></i>
+            <span>Create Quiz / Solo</span>
+          </button>
+
+          <button onclick="window.appActions.toggleAppMenu(false); window.appActions.navAction('join');"
+            class="w-full p-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-navy-800 flex items-center gap-3 active:scale-98 transition">
+            <i class="fa-solid fa-right-to-bracket text-emerald-600 text-sm"></i>
+            <span>Join Friend's Room</span>
+          </button>
+
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-2 pt-2 py-0.5">App Tools & Settings</div>
+
+          <button onclick="window.appActions.toggleAppMenu(false); window.appActions.openModal('notesModal');"
+            class="w-full p-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-navy-800 flex items-center gap-3 active:scale-98 transition">
+            <i class="fa-solid fa-book-open text-gold-500 text-sm"></i>
+            <span>Cheat Sheet & Revision Notes</span>
+          </button>
+
+          <button onclick="window.appActions.toggleAppMenu(false); window.appActions.checkForAppUpdate(true);"
+            class="w-full p-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-navy-800 flex items-center justify-between active:scale-98 transition">
+            <span class="flex items-center gap-3">
+              <i class="fa-solid fa-cloud-arrow-down text-emerald-600 text-sm"></i>
+              <span>Check for App Update</span>
+            </span>
+            <span class="text-[9px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full font-bold border border-emerald-200">v2.0</span>
+          </button>
+
+          <button onclick="window.appActions.toggleAppMenu(false); window.appActions.resetApiKey();"
+            class="w-full p-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-navy-800 flex items-center gap-3 active:scale-98 transition">
+            <i class="fa-solid fa-key text-sky-600 text-sm"></i>
+            <span>Set Gemini AI Key</span>
+          </button>
+
+          <button onclick="window.appActions.toggleAppMenu(false); window.appActions.setApkDownloadUrl();"
+            class="w-full p-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-navy-800 flex items-center gap-3 active:scale-98 transition">
+            <i class="fa-solid fa-gear text-purple-600 text-sm"></i>
+            <span>Set APK Download Link</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Drawer Footer -->
+      <div class="border-t border-slate-200 pt-4 space-y-1 text-center">
+        <div class="text-[11px] font-black text-navy-800">Sankalp Live CAPF Arena</div>
+        <div class="text-[10px] text-slate-500 font-medium">Version 2.0.0 • Premium Edition</div>
       </div>
     </div>
   </div>
@@ -992,6 +1208,13 @@
         .replace(/"/g, '&quot;');
     }
 
+    function getWelcomeGreeting() {
+      const hour = new Date().getHours();
+      if (hour < 12) return "Good Morning • UPSC Arena";
+      if (hour < 17) return "Good Afternoon • UPSC Arena";
+      return "Good Evening • UPSC Arena";
+    }
+
     function getApiKey() {
       let key = localStorage.getItem("sankalp_gemini_key");
       if (!key) {
@@ -1032,7 +1255,37 @@
       }
     }
 
+    function updatePerformanceDashboard() {
+      try {
+        const stats = JSON.parse(localStorage.getItem('sankalp_stats') || '{"attempted":0,"correct":0,"score":0}');
+        document.getElementById('statTotalAttempted').textContent = stats.attempted || 0;
+        const accuracy = stats.attempted > 0 ? Math.round((stats.correct / stats.attempted) * 100) : 100;
+        document.getElementById('statAccuracy').textContent = `${accuracy}%`;
+        document.getElementById('statTotalScore').textContent = stats.score || 0;
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function recordAnswerStat(isCorrect, points) {
+      try {
+        const stats = JSON.parse(localStorage.getItem('sankalp_stats') || '{"attempted":0,"correct":0,"score":0}');
+        stats.attempted = (stats.attempted || 0) + 1;
+        if (isCorrect) stats.correct = (stats.correct || 0) + 1;
+        stats.score = Math.max(0, (stats.score || 0) + points);
+        localStorage.setItem('sankalp_stats', JSON.stringify(stats));
+        updatePerformanceDashboard();
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
     async function initAppEngine() {
+      const greetingEl = document.getElementById('welcomeGreetingText');
+      if (greetingEl) greetingEl.textContent = getWelcomeGreeting();
+
+      updatePerformanceDashboard();
+
       const nameInput = document.getElementById('playerNameInput');
       const savedName = localStorage.getItem('sankalp_player_name');
       if (savedName) {
@@ -1085,18 +1338,18 @@
       const badgeText = document.getElementById('syncModeText');
       const dot = document.getElementById('syncDot');
       if (badgeText) badgeText.textContent = text;
-      if (dot) dot.className = `w-2 h-2 rounded-full bg-${color}-400 pulse-ring`;
+      if (dot) dot.className = `w-2 h-2 rounded-full bg-${color}-500 pulse-ring`;
     }
 
     function showToast(message, type = 'info') {
       const container = document.getElementById('toastContainer');
       const toast = document.createElement('div');
       const colors = {
-        info: 'border-amber-500/50 bg-slate-900/95 text-amber-300',
-        success: 'border-emerald-500/50 bg-slate-900/95 text-emerald-300',
-        error: 'border-rose-500/50 bg-slate-900/95 text-rose-300'
+        info: 'border-navy-800 bg-white text-navy-800 shadow-md',
+        success: 'border-emerald-500 bg-emerald-50 text-emerald-900 shadow-md',
+        error: 'border-rose-500 bg-rose-50 text-rose-900 shadow-md'
       };
-      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-2xl text-xs font-semibold flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl border text-xs font-bold flex items-center gap-2 transition-all duration-300 ${colors[type] || colors.info}`;
       toast.innerHTML = `<i class="fa-solid fa-circle-info"></i><span>${message}</span>`;
       container.appendChild(toast);
       setTimeout(() => {
@@ -1428,9 +1681,9 @@
         document.getElementById('lobbyPlayerCount').textContent = playersList.length;
 
         document.getElementById('lobbyPlayersGrid').innerHTML = playersList.map(p => `
-          <div class="p-3.5 rounded-xl bg-slate-950 border ${p.id === myUserId ? 'border-amber-400' : 'border-slate-800'} flex items-center justify-between">
-            <span class="text-sm font-bold text-white">${escapeHtml(p.name)}</span>
-            ${p.isHost ? '<span class="text-[10px] bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded font-bold">Host</span>' : ''}
+          <div class="p-3.5 rounded-xl bg-white border ${p.id === myUserId ? 'border-gold-500 shadow-sm' : 'border-slate-200'} flex items-center justify-between">
+            <span class="text-sm font-extrabold text-navy-800">${escapeHtml(p.name)}</span>
+            ${p.isHost ? '<span class="text-[10px] bg-navy-800 text-gold-400 px-2 py-0.5 rounded-full font-bold">Host</span>' : ''}
           </div>
         `).join('');
 
@@ -1487,20 +1740,20 @@
       const labels = ['A', 'B', 'C', 'D'];
 
       container.innerHTML = q.options.map((optText, idx) => {
-        let btnStyle = 'bg-slate-950 border-slate-800 text-slate-200';
-        let badgeStyle = 'bg-slate-800 border-slate-700 text-slate-300';
+        let btnStyle = 'bg-white border-slate-200 text-charcoal hover:border-navy-800';
+        let badgeStyle = 'bg-slate-100 border-slate-300 text-navy-800';
 
         if (!isRevealed) {
           if (myAns === idx) {
-            btnStyle = 'bg-amber-500/20 border-amber-400 text-white';
-            badgeStyle = 'bg-amber-400 border-amber-400 text-slate-950';
+            btnStyle = 'bg-navy-800 border-navy-800 text-white shadow-md';
+            badgeStyle = 'bg-gold-500 border-gold-500 text-navy-900';
           }
         } else {
           if (idx === q.correctIndex) {
-            btnStyle = 'bg-emerald-500/20 border-emerald-400 text-emerald-100';
-            badgeStyle = 'bg-emerald-400 border-emerald-400 text-slate-950';
+            btnStyle = 'bg-emerald-50 border-emerald-500 text-emerald-950 font-bold';
+            badgeStyle = 'bg-emerald-500 border-emerald-500 text-white';
           } else if (myAns === idx) {
-            btnStyle = 'bg-rose-500/20 border-rose-400 text-rose-200';
+            btnStyle = 'bg-rose-50 border-rose-500 text-rose-950';
             badgeStyle = 'bg-rose-500 border-rose-500 text-white';
           }
         }
@@ -1511,10 +1764,10 @@
           <button ${disabled} onclick="window.appActions.submitAnswer(${idx})"
             class="option-btn w-full min-h-[54px] text-left p-3.5 sm:p-4 rounded-xl border ${btnStyle} flex items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-              <span class="w-7 h-7 rounded-lg border ${badgeStyle} flex items-center justify-center text-xs font-extrabold shrink-0">
+              <span class="w-7 h-7 rounded-lg border ${badgeStyle} flex items-center justify-center text-xs font-black shrink-0">
                 ${labels[idx]}
               </span>
-              <span class="text-sm font-medium leading-snug">${escapeHtml(optText)}</span>
+              <span class="text-xs sm:text-sm font-semibold leading-snug">${escapeHtml(optText)}</span>
             </div>
           </button>
         `;
@@ -1530,13 +1783,13 @@
         const outcome = document.getElementById('roundOutcomeBadge');
         if (myAns === q.correctIndex) {
           outcome.textContent = '+200 Correct';
-          outcome.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300';
+          outcome.className = 'text-xs font-black px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
         } else if (myAns === -1 || myAns === null) {
           outcome.textContent = 'Skipped (0)';
-          outcome.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300';
+          outcome.className = 'text-xs font-black px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-300';
         } else {
           outcome.textContent = 'Wrong';
-          outcome.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300';
+          outcome.className = 'text-xs font-black px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-300';
         }
       } else {
         expBox.classList.add('hidden');
@@ -1546,12 +1799,12 @@
     function renderLiveLeaderboard(playersList) {
       const sorted = [...playersList].sort((a, b) => (b.score || 0) - (a.score || 0));
       document.getElementById('liveLeaderboardList').innerHTML = sorted.map((p, idx) => `
-        <div class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-between text-xs">
+        <div class="p-2.5 rounded-xl bg-white border border-slate-200 flex items-center justify-between text-xs shadow-xs">
           <div class="flex items-center gap-2">
-            <span class="font-bold text-amber-400">${idx + 1}.</span>
-            <span class="text-white font-medium">${escapeHtml(p.name)}</span>
+            <span class="font-black text-gold-600">${idx + 1}.</span>
+            <span class="text-navy-800 font-bold">${escapeHtml(p.name)}</span>
           </div>
-          <span class="font-mono text-amber-300 font-bold">${p.score || 0}</span>
+          <span class="font-mono text-navy-800 font-black">${p.score || 0} pts</span>
         </div>
       `).join('');
     }
@@ -1601,12 +1854,23 @@
       const currentQ = questions[roomData.currentQuestionIndex || 0];
 
       player.currentAnswer = optionIndex;
-      if (optionIndex === currentQ.correctIndex) {
+      const isCorrect = (optionIndex === currentQ.correctIndex);
+      let pts = 0;
+
+      if (isCorrect) {
         player.correctCount = (player.correctCount || 0) + 1;
-        player.score = (player.score || 0) + 200;
+        pts = 200;
+        player.score = (player.score || 0) + pts;
       } else if (optionIndex !== -1) {
         player.wrongCount = (player.wrongCount || 0) + 1;
-        if (roomData.markingMode === 'upsc') player.score = (player.score || 0) - 66;
+        if (roomData.markingMode === 'upsc') {
+          pts = -66;
+          player.score = (player.score || 0) + pts;
+        }
+      }
+
+      if (playerId === myUserId) {
+        recordAnswerStat(isCorrect, pts);
       }
 
       await pushRoomUpdate({ playersJson: JSON.stringify(players) });
@@ -1652,20 +1916,21 @@
       const sorted = [...playersList].sort((a, b) => (b.score || 0) - (a.score || 0));
 
       document.getElementById('podiumContainer').innerHTML = sorted.slice(0, 3).map((p, idx) => {
-        const medals = ['🥇 1st', '🥈 2nd', '🥉 3rd'];
+        const medals = ['🥇 1st Rank', '🥈 2nd Rank', '🥉 3rd Rank'];
+        const cardBorders = ['border-gold-500 bg-amber-50/20', 'border-navy-800 bg-slate-50', 'border-amber-700/40 bg-orange-50/20'];
         return `
-          <div class="p-4 rounded-2xl bg-slate-950 border ${idx === 0 ? 'border-amber-400' : 'border-slate-800'} space-y-1">
-            <div class="text-xs font-extrabold text-amber-400">${medals[idx]}</div>
-            <div class="text-base font-bold text-white truncate">${escapeHtml(p.name)}</div>
-            <div class="font-mono text-lg font-extrabold text-emerald-400">${p.score || 0} pts</div>
+          <div class="p-4 rounded-2xl bg-white border ${cardBorders[idx] || 'border-slate-200'} space-y-1 shadow-sm">
+            <div class="text-xs font-black text-gold-600">${medals[idx]}</div>
+            <div class="text-base font-extrabold text-navy-800 truncate">${escapeHtml(p.name)}</div>
+            <div class="font-mono text-lg font-black text-emerald-600">${p.score || 0} pts</div>
           </div>
         `;
       }).join('');
 
       document.getElementById('finalLeaderboardList').innerHTML = sorted.map((p, idx) => `
         <div class="px-4 py-3 flex items-center justify-between text-xs">
-          <span class="font-bold text-white">${idx + 1}. ${escapeHtml(p.name)}</span>
-          <span class="text-slate-300">✅ ${p.correctCount || 0} | ❌ ${p.wrongCount || 0} | <strong class="text-amber-300">${p.score || 0}</strong></span>
+          <span class="font-extrabold text-navy-800">${idx + 1}. ${escapeHtml(p.name)}</span>
+          <span class="text-slate-600 font-medium">✅ ${p.correctCount || 0} | ❌ ${p.wrongCount || 0} | <strong class="text-navy-800">${p.score || 0} pts</strong></span>
         </div>
       `).join('');
 
@@ -1673,10 +1938,10 @@
       document.getElementById('fullReviewContainer').classList.add('hidden');
       const labels = ['A', 'B', 'C', 'D'];
       document.getElementById('fullReviewList').innerHTML = questions.map((q, idx) => `
-        <div class="p-4 rounded-xl bg-slate-950 border border-slate-800 space-y-1.5 text-xs">
-          <div class="font-bold text-white">Q${idx + 1}. ${escapeHtml(q.question)}</div>
-          <div class="text-emerald-400 font-semibold">सही उत्तर: (${labels[q.correctIndex]}) ${escapeHtml(q.options[q.correctIndex])}</div>
-          <div class="text-slate-400">${escapeHtml(q.explanation || '')}</div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs">
+          <div class="font-extrabold text-navy-800">Q${idx + 1}. ${escapeHtml(q.question)}</div>
+          <div class="text-emerald-700 font-bold">सही उत्तर: (${labels[q.correctIndex]}) ${escapeHtml(q.options[q.correctIndex])}</div>
+          <div class="text-slate-600 font-medium">${escapeHtml(q.explanation || '')}</div>
         </div>
       `).join('');
     }
@@ -1685,6 +1950,28 @@
       handlePackChange() {
         const val = document.getElementById('quizPackSelect').value;
         document.getElementById('customQuizBox').classList.toggle('hidden', val !== 'custom_json');
+      },
+      selectCategory(subjectKey) {
+        const select = document.getElementById('quizPackSelect');
+        if (select) {
+          select.value = subjectKey;
+          this.handlePackChange();
+        }
+        showToast("विषय चुन लिया गया है! 'Create Live Room' दबाएँ।", "info");
+        document.getElementById('hostSectionCard')?.scrollIntoView({ behavior: 'smooth' });
+      },
+      switchTab(tabName) {
+        if (tabName === 'home') {
+          switchView('viewHome');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (tabName === 'live') {
+          switchView('viewHome');
+          document.getElementById('hostSectionCard')?.scrollIntoView({ behavior: 'smooth' });
+        } else if (tabName === 'practice') {
+          this.openModal('notesModal');
+        } else if (tabName === 'profile') {
+          this.toggleAppMenu(true);
+        }
       },
       loadSampleCustomJson() {
         const sample = [{
@@ -1734,6 +2021,20 @@
       },
       openModal(id) { document.getElementById(id)?.classList.remove('hidden'); },
       closeModal(id) { document.getElementById(id)?.classList.add('hidden'); },
+      toggleAppMenu(show = true) {
+        const drawer = document.getElementById('appDrawerMenu');
+        if (!drawer) return;
+        if (show) {
+          const nameInput = document.getElementById('playerNameInput');
+          const nameDisplay = document.getElementById('menuPlayerNameDisplay');
+          const idDisplay = document.getElementById('menuPlayerIdDisplay');
+          if (nameDisplay && nameInput) nameDisplay.textContent = nameInput.value.trim() || 'Player';
+          if (idDisplay) idDisplay.textContent = myUserId ? myUserId.slice(0, 8) : 'init...';
+          drawer.classList.remove('hidden');
+        } else {
+          drawer.classList.add('hidden');
+        }
+      },
       resetApiKey() {
         localStorage.removeItem('sankalp_gemini_key');
         getApiKey();
@@ -1773,10 +2074,6 @@
             showToast("डाउनलोड लिंक रीसेट हो गया!", "info");
           }
         }
-      },
-      refreshLiveApp() {
-        showToast("ऐप रीलोड हो रहा है...", "info");
-        setTimeout(() => window.location.reload(true), 500);
       },
       navAction(target) {
         switchView('viewHome');
