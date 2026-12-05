@@ -37,6 +37,19 @@ jobs:
           if [ -f questions.json ]; then cp questions.json www/; fi
 
           npx cap init "Sankalp Live" "com.sankalp.livequiz" --web-dir www
+
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.sankalp.livequiz",
+            "appName": "Sankalp Live",
+            "webDir": "www",
+            "server": {
+              "url": "https://marodi4564-hash.github.io/live-quiz/",
+              "cleartext": true
+            }
+          }
+          EOF
+
           rm -rf android
           npx cap add android
           npx cap sync android
