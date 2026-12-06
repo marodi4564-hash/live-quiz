@@ -138,9 +138,8 @@
   <!-- MAIN APPLICATION CONTAINER -->
   <main class="flex-1 max-w-5xl w-full mx-auto px-3.5 sm:px-4 py-4 sm:py-6">
 
-    <!-- VIEW 1: HOME -->
-    <section id="viewHome" class="space-y-5">
-
+    <!-- PAGE 1: HOME PAGE -->
+    <section id="pageHome" class="space-y-5">
       <!-- WELCOME & PROFILE HEADER CARD -->
       <div class="card-clean rounded-2xl p-5 relative overflow-hidden bg-gradient-to-r from-white via-slate-50 to-navy-50/30">
         <div class="absolute -right-8 -top-8 w-36 h-36 bg-gold-500/10 rounded-full blur-2xl pointer-events-none"></div>
@@ -189,6 +188,29 @@
         </div>
       </div>
 
+      <!-- QUICK START SOLO PRACTICE CTA CARD -->
+      <div class="card-clean rounded-2xl p-5 border-t-4 border-t-gold-500 bg-gradient-to-br from-white via-slate-50 to-amber-50/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-sm">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-gold-500/15 border border-gold-500/30 text-gold-600 text-[10px] font-extrabold">
+            <i class="fa-solid fa-bolt"></i> QUICK START
+          </div>
+          <h3 class="text-base font-black text-navy-800">UPSC CAPF Solo Practice Arena</h3>
+          <p class="text-xs text-slate-500 font-medium">तुरंत सोलो क्विज़ अभ्यास शुरू करें या दोस्तों के साथ खेलें</p>
+        </div>
+        <div class="flex items-center gap-2 w-full sm:w-auto">
+          <button onclick="window.appActions.createRoom(true)" class="flex-1 sm:flex-initial py-3 px-5 rounded-xl bg-gold-500 hover:bg-gold-600 active:scale-95 text-navy-900 font-black text-xs shadow-md flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-bolt"></i> Solo Practice Now
+          </button>
+          <button onclick="window.appActions.switchTab('live')" class="py-3 px-4 rounded-xl bg-navy-800 hover:bg-navy-900 active:scale-95 text-white font-bold text-xs shadow-sm flex items-center justify-center gap-1.5 transition">
+            <span>Go to Live</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: LIVE QUIZ PAGE -->
+    <section id="pageLive" class="hidden space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
 
         <!-- HOST / SOLO CARD -->
@@ -387,9 +409,12 @@
         </div>
 
       </div>
+    </section>
 
+    <!-- PAGE 3: PRACTICE PAGE -->
+    <section id="pagePractice" class="hidden space-y-5">
       <!-- EXPLORE CATEGORIES SECTION -->
-      <div class="space-y-3 pt-2">
+      <div class="space-y-3">
         <div class="flex items-center justify-between">
           <h3 class="text-xs font-extrabold uppercase tracking-wider text-navy-800 flex items-center gap-2">
             <i class="fa-solid fa-layer-group text-gold-500"></i>
@@ -481,6 +506,67 @@
         </div>
       </div>
 
+      <!-- CHEAT SHEET / REVISION NOTES BANNER -->
+      <div class="card-clean rounded-2xl p-4 bg-slate-50 border border-slate-200 flex items-center justify-between gap-3 shadow-sm">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gold-500/20 text-gold-600 border border-gold-500/30 flex items-center justify-center text-sm font-bold shrink-0">
+            <i class="fa-solid fa-book-open"></i>
+          </div>
+          <div>
+            <div class="text-xs font-extrabold text-navy-800">UPSC Revision Cheat Sheet</div>
+            <div class="text-[10px] text-slate-500 font-medium">भारतीय इतिहास के कर एवं भू-राजस्व प्रणालियाँ</div>
+          </div>
+        </div>
+        <button onclick="window.appActions.openModal('notesModal')" class="py-2 px-3 rounded-xl bg-navy-800 hover:bg-navy-900 active:scale-95 text-gold-400 font-bold text-xs shrink-0 shadow-sm">
+          Open Notes
+        </button>
+      </div>
+    </section>
+
+    <!-- PAGE 4: PROFILE PAGE -->
+    <section id="pageProfile" class="hidden space-y-5">
+      <div class="card-clean rounded-2xl p-5 border-t-4 border-t-navy-800 space-y-4">
+        <div class="flex items-center gap-4 border-b border-slate-200 pb-4">
+          <div class="w-14 h-14 rounded-2xl bg-navy-800 text-gold-400 border-2 border-gold-500/40 flex items-center justify-center font-extrabold text-2xl shadow-md">
+            <i class="fa-solid fa-user-shield"></i>
+          </div>
+          <div>
+            <h3 class="text-base sm:text-lg font-black text-navy-800">Candidate Profile</h3>
+            <p class="text-xs text-slate-500 font-medium">UPSC CAPF Aspirant</p>
+            <span class="inline-block mt-1 text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-100 text-navy-800 border border-slate-200">
+              ID: <span id="profileUserIdDisplay">init...</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="space-y-2 font-bold text-xs">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-1">Settings & Configurations</div>
+
+          <button onclick="window.appActions.resetApiKey()" class="w-full p-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-navy-800 flex items-center justify-between active:scale-98 transition">
+            <span class="flex items-center gap-3">
+              <i class="fa-solid fa-key text-sky-600 text-sm"></i>
+              <span>Gemini AI Key Settings</span>
+            </span>
+            <span class="text-[10px] text-slate-400 font-bold"><i class="fa-solid fa-chevron-right"></i></span>
+          </button>
+
+          <button onclick="window.appActions.setApkDownloadUrl()" class="w-full p-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-navy-800 flex items-center justify-between active:scale-98 transition">
+            <span class="flex items-center gap-3">
+              <i class="fa-solid fa-gear text-purple-600 text-sm"></i>
+              <span>Set APK Download Link</span>
+            </span>
+            <span class="text-[10px] text-slate-400 font-bold"><i class="fa-solid fa-chevron-right"></i></span>
+          </button>
+
+          <button onclick="window.appActions.checkForAppUpdate(true)" class="w-full p-3 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-navy-800 flex items-center justify-between active:scale-98 transition">
+            <span class="flex items-center gap-3">
+              <i class="fa-solid fa-cloud-arrow-down text-emerald-600 text-sm"></i>
+              <span>Check for App Update</span>
+            </span>
+            <span class="text-[9px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full font-bold border border-emerald-200">v2.0</span>
+          </button>
+        </div>
+      </div>
     </section>
 
     <!-- VIEW 2: WAITING LOBBY -->
@@ -679,21 +765,21 @@
   <!-- FIXED ELEGANT BOTTOM NAVIGATION BAR -->
   <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 safe-bottom shadow-lg">
     <div class="max-w-md mx-auto grid grid-cols-4 h-14">
-      <button onclick="window.appActions.switchTab('home')" class="flex flex-col items-center justify-center gap-0.5 text-navy-800 active:scale-95 transition">
-        <i class="fa-solid fa-house text-base text-navy-800"></i>
-        <span class="text-[10px] font-extrabold text-navy-800">Home</span>
+      <button id="navTabHome" onclick="window.appActions.switchTab('home')" class="flex flex-col items-center justify-center gap-0.5 text-navy-800 font-extrabold transition py-1 border-t-2 border-navy-800 bg-navy-50/50">
+        <i class="fa-solid fa-house text-base"></i>
+        <span class="text-[10px]">Home</span>
       </button>
-      <button onclick="window.appActions.switchTab('live')" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-gold-600 active:scale-95 transition">
+      <button id="navTabLive" onclick="window.appActions.switchTab('live')" class="flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-navy-800 font-bold transition py-1 border-t-2 border-transparent">
         <i class="fa-solid fa-tower-broadcast text-base"></i>
-        <span class="text-[10px] font-bold">Live Quiz</span>
+        <span class="text-[10px]">Live Quiz</span>
       </button>
-      <button onclick="window.appActions.switchTab('practice')" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-gold-600 active:scale-95 transition">
+      <button id="navTabPractice" onclick="window.appActions.switchTab('practice')" class="flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-navy-800 font-bold transition py-1 border-t-2 border-transparent">
         <i class="fa-solid fa-book-open text-base"></i>
-        <span class="text-[10px] font-bold">Practice</span>
+        <span class="text-[10px]">Practice</span>
       </button>
-      <button onclick="window.appActions.switchTab('profile')" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 hover:text-navy-800 active:scale-95 transition">
+      <button id="navTabProfile" onclick="window.appActions.switchTab('profile')" class="flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-navy-800 font-bold transition py-1 border-t-2 border-transparent">
         <i class="fa-solid fa-circle-user text-base"></i>
-        <span class="text-[10px] font-bold">Profile</span>
+        <span class="text-[10px]">Profile</span>
       </button>
     </div>
   </nav>
@@ -1636,7 +1722,7 @@
     }
 
     function switchView(viewId) {
-      ['viewHome', 'viewLobby', 'viewQuiz', 'viewResults'].forEach(id => {
+      ['pageHome', 'pageLive', 'pagePractice', 'pageProfile', 'viewLobby', 'viewQuiz', 'viewResults'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
       });
@@ -2283,20 +2369,55 @@
           this.handlePackChange();
         }
         showToast("विषय चुन लिया गया है! 'Create Live Room' दबाएँ।", "info");
-        document.getElementById('hostSectionCard')?.scrollIntoView({ behavior: 'smooth' });
+        this.switchTab('live');
       },
       switchTab(tabName) {
-        if (tabName === 'home') {
-          switchView('viewHome');
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        } else if (tabName === 'live') {
-          switchView('viewHome');
-          document.getElementById('hostSectionCard')?.scrollIntoView({ behavior: 'smooth' });
-        } else if (tabName === 'practice') {
-          this.openModal('notesModal');
-        } else if (tabName === 'profile') {
-          this.toggleAppMenu(true);
+        // Hide all 4 pages and active game views
+        ['pageHome', 'pageLive', 'pagePractice', 'pageProfile', 'viewLobby', 'viewQuiz', 'viewResults'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.classList.add('hidden');
+        });
+
+        let targetId = 'pageHome';
+        if (tabName === 'live') targetId = 'pageLive';
+        if (tabName === 'practice') targetId = 'pagePractice';
+        if (tabName === 'profile') {
+          targetId = 'pageProfile';
+          const pId = document.getElementById('profileUserIdDisplay');
+          if (pId) pId.textContent = myUserId ? myUserId.slice(0, 8) : 'init...';
         }
+
+        const targetEl = document.getElementById(targetId);
+        if (targetEl) targetEl.classList.remove('hidden');
+
+        // Highlight active bottom nav tab
+        const tabsMap = {
+          home: 'navTabHome',
+          live: 'navTabLive',
+          practice: 'navTabPractice',
+          profile: 'navTabProfile'
+        };
+
+        Object.keys(tabsMap).forEach(key => {
+          const btn = document.getElementById(tabsMap[key]);
+          if (btn) {
+            if (key === tabName) {
+              btn.className = "flex flex-col items-center justify-center gap-0.5 text-navy-800 font-black transition py-1 border-t-2 border-navy-800 bg-navy-50/50";
+            } else {
+              btn.className = "flex flex-col items-center justify-center gap-0.5 text-slate-400 hover:text-navy-800 font-bold transition py-1 border-t-2 border-transparent";
+            }
+          }
+        });
+
+        // Close any open modal/drawer and reset body scroll
+        ['notesModal', 'updateModal', 'appDrawerMenu', 'subjectPickerModal'].forEach(modalId => {
+          const m = document.getElementById(modalId);
+          if (m) m.classList.add('hidden');
+        });
+
+        document.body.style.overflow = 'auto';
+        document.body.style.pointerEvents = 'auto';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       },
       loadSampleCustomJson() {
         const sample = [{
@@ -2428,7 +2549,7 @@
         }
       },
       navAction(target) {
-        switchView('viewHome');
+        this.switchTab('live');
         const el = document.getElementById(target === 'join' ? 'joinSectionCard' : 'hostSectionCard');
         el?.scrollIntoView({ behavior: 'smooth' });
       },
@@ -2438,11 +2559,12 @@
         if (peerInstance) peerInstance.destroy();
         roomData = null;
         currentRoomCode = null;
-        switchView('viewHome');
+        this.switchTab('home');
       }
     };
 
     // Expose standalone functions globally for direct HTML inline calls
+    window.switchTab = (tab) => window.appActions.switchTab(tab);
     window.switchView = switchView;
     window.showToast = showToast;
     window.openModal = (id) => window.appActions.openModal(id);
