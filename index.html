@@ -1802,23 +1802,6 @@
 
       return resultPack;
     }
-        return await normalizeQuestionBank();
-      }
-
-      if (hasApiKey) {
-        showToast(`AI से ${packTitles[packKey] || packKey} सवाल लोड हो रहे हैं...`, 'info');
-        const aiResult = await fetchOnlineCAPFQuestions(packTitles[packKey] || packKey);
-        if (aiResult && aiResult.questions) return aiResult;
-      }
-
-      const qbSubjectResult = await normalizeQuestionBank(packKey);
-      if (qbSubjectResult && qbSubjectResult.questions && qbSubjectResult.questions.length > 0) {
-        qbSubjectResult.title = `UPSC CAPF: ${packTitles[packKey] || packKey}`;
-        return qbSubjectResult;
-      }
-
-      return QUIZ_PACKS[packKey] || QUIZ_PACKS.history;
-    }
 
     async function createRoom(isSolo = false) {
       const playerName = getPlayerName();
@@ -2458,6 +2441,14 @@
         switchView('viewHome');
       }
     };
+
+    // Expose standalone functions globally for direct HTML inline calls
+    window.switchView = switchView;
+    window.showToast = showToast;
+    window.openModal = (id) => window.appActions.openModal(id);
+    window.closeModal = (id) => window.appActions.closeModal(id);
+    window.createRoom = createRoom;
+    window.joinRoom = joinRoom;
 
     initAppEngine();
   </script>
