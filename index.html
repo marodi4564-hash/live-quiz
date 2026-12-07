@@ -1685,10 +1685,19 @@
           const app = initializeApp(firebaseConfig);
           auth = getAuth(app);
           db = getFirestore(app);
+          let userCred;
           if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-            await signInWithCustomToken(auth, __initial_auth_token);
+            userCred = await signInWithCustomToken(auth, __initial_auth_token);
           } else {
-            await signInAnonymously(auth);
+            userCred = await signInAnonymously(auth);
+          }
+          const user = auth.currentUser || userCred?.user;
+          if (user) {
+            currentUser = user;
+            myUserId = user.uid;
+            document.getElementById('displayUserId').textContent = myUserId.slice(0, 8);
+            syncEngine = 'firestore';
+            updateSyncBadge('Cloud Live', 'emerald');
           }
           onAuthStateChanged(auth, (user) => {
             if (user) {
@@ -1699,15 +1708,16 @@
               updateSyncBadge('Cloud Live', 'emerald');
             }
           });
-          return;
         }
       } catch (err) {
         console.warn("Using PeerJS mode:", err);
       }
 
-      syncEngine = 'peerjs';
-      document.getElementById('displayUserId').textContent = myUserId;
-      updateSyncBadge('P2P Live Ready', 'emerald');
+      if (syncEngine !== 'firestore') {
+        syncEngine = 'peerjs';
+        document.getElementById('displayUserId').textContent = myUserId;
+        updateSyncBadge('P2P Live Ready', 'emerald');
+      }
 
       const urlParams = new URLSearchParams(window.location.search);
       const roomParam = urlParams.get('room');
@@ -2057,7 +2067,12 @@
       if (roomUnsubscribe) roomUnsubscribe();
       const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'quiz_rooms', roomCode);
       roomUnsubscribe = onSnapshot(roomRef, (docSnap) => {
-        if (!docSnap.exists()) return;
+        if (!docSnap.exists()) {
+          if (currentRoomCode) {
+            handleRoomStateUpdate({ status: 'closed' });
+          }
+          return;
+        }
         roomData = docSnap.data();
         handleRoomStateUpdate(roomData);
       });
@@ -2188,11 +2203,6 @@
               setJoinButtonLoading(false);
               showToast(`Room ${roomCode} से जुड़ गए!`, 'success');
             }
-            if (msg.roomData && msg.roomData.status === 'playing' && msg.roomData.currentQuestionIndex !== lastRenderedQuestionIdx) {
-              if (Math.abs(Date.now() - (msg.roomData.questionStartTime || 0)) > 4000) {
-                msg.roomData.questionStartTime = Date.now();
-              }
-            }
             roomData = msg.roomData;
             handleRoomStateUpdate(roomData);
           } else if (msg.type === 'NEXT_QUESTION') {
@@ -2312,6 +2322,23 @@
 
     function handleRoomStateUpdate(data) {
       if (!data) return;
+      if (data.status === 'closed') {
+        clearInterval(localTimerInterval);
+        localTimerInterval = null;
+        clearTimeout(autoNextTimeout);
+        autoNextTimeout = null;
+        if (roomUnsubscribe) roomUnsubscribe();
+        roomData = null;
+        currentRoomCode = null;
+        isHost = false;
+        lastRenderedQuestionIdx = -1;
+        lastRenderedStatus = null;
+        const bottomNav = document.getElementById('bottomNavBar');
+        if (bottomNav) bottomNav.classList.remove('hidden');
+        window.appActions.switchTab('home');
+        showToast('Host ने Live Quiz बंद कर दिया है।', 'info');
+        return;
+      }
       const playersObj = JSON.parse(data.playersJson || '{}');
       const playersList = Object.values(playersObj);
       const questions = JSON.parse(data.questionsJson || '[]');
@@ -2909,8 +2936,13 @@
         clearTimeout(guestJoinTimeout);
         setJoinButtonLoading(false);
         if (roomUnsubscribe) roomUnsubscribe();
-        if (isHost && peerInstance) {
-          broadcastPeerEvent({ type: 'ROOM_CLOSED' });
+        if (isHost) {
+          if (syncEngine === 'firestore' && currentRoomCode && db) {
+            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'quiz_rooms', currentRoomCode);
+            updateDoc(roomRef, { status: 'closed', updatedAt: Date.now() }).catch(e => console.error(e));
+          } else if (peerInstance) {
+            broadcastPeerEvent({ type: 'ROOM_CLOSED' });
+          }
         }
         if (guestConnection) {
           try { guestConnection.close(); } catch (e) {}
