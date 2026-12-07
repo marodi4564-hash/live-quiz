@@ -58,14 +58,14 @@
       overflow-x: hidden;
       overflow-y: auto !important;
       -webkit-overflow-scrolling: touch;
-      overscroll-behavior-y: none;
+      overscroll-behavior-y: auto;
       user-select: none;
       min-height: 100vh;
       min-height: 100dvh;
       width: 100%;
       margin: 0;
       padding: 0;
-      touch-action: manipulation;
+      touch-action: pan-y;
     }
     input, textarea, select {
       user-select: text;
@@ -136,7 +136,7 @@
   <div id="toastContainer" class="fixed top-20 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-4 z-50 flex flex-col gap-2 max-w-xs w-[90%] pointer-events-none"></div>
 
   <!-- MAIN APPLICATION CONTAINER -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-3.5 sm:px-4 py-4 sm:py-6">
+  <main class="flex-1 max-w-5xl w-full mx-auto px-3.5 sm:px-4 py-4 sm:py-6 pb-28" style="padding-bottom: 110px;">
 
     <!-- PAGE 1: HOME PAGE -->
     <section id="pageHome" class="space-y-5">
@@ -635,7 +635,7 @@
     </section>
 
     <!-- VIEW 3: LIVE QUIZ GAMEPLAY -->
-    <section id="viewQuiz" class="hidden space-y-4">
+    <section id="viewQuiz" class="hidden space-y-4 pb-28" style="padding-bottom: 110px;">
       <!-- TOP QUIZ HUD + PROGRESS BAR -->
       <div class="card-clean rounded-2xl overflow-hidden">
         <div class="w-full h-2 bg-slate-100">
@@ -652,9 +652,16 @@
             </div>
           </div>
 
-          <div id="timerCircle" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-navy-800 border-2 border-gold-500 flex flex-col items-center justify-center shadow-md">
-            <span id="timerSeconds" class="font-mono text-lg sm:text-xl font-black text-white leading-none">30</span>
-            <span class="text-[8px] uppercase text-gold-300 font-bold">sec</span>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <button type="button" onclick="window.exitActiveQuiz()"
+              class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 active:scale-95 border border-rose-200 text-rose-700 font-bold text-xs flex items-center gap-1.5 shadow-xs transition">
+              <i class="fa-solid fa-right-from-bracket"></i>
+              <span>Exit</span>
+            </button>
+            <div id="timerCircle" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-navy-800 border-2 border-gold-500 flex flex-col items-center justify-center shadow-md">
+              <span id="timerSeconds" class="font-mono text-lg sm:text-xl font-black text-white leading-none">30</span>
+              <span class="text-[8px] uppercase text-gold-300 font-bold">sec</span>
+            </div>
           </div>
         </div>
       </div>
@@ -763,7 +770,7 @@
   </main>
 
   <!-- FIXED ELEGANT BOTTOM NAVIGATION BAR -->
-  <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 safe-bottom shadow-lg">
+  <nav id="bottomNavBar" class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 safe-bottom shadow-lg">
     <div class="max-w-md mx-auto grid grid-cols-4 h-14">
       <button id="navTabHome" onclick="window.appActions.switchTab('home')" class="flex flex-col items-center justify-center gap-0.5 text-navy-800 font-extrabold transition py-1 border-t-2 border-navy-800 bg-navy-50/50">
         <i class="fa-solid fa-house text-base"></i>
@@ -1516,10 +1523,21 @@
     let roomUnsubscribe = null;
     let roomData = null;
     let localTimerInterval = null;
+    let autoNextTimeout = null;
+
+    const PEER_CONFIG = {
+      config: {
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' }
+        ]
+      }
+    };
 
     let peerInstance = null;
     let hostConnections = [];
     let guestConnection = null;
+    let guestJoinTimeout = null;
 
     function escapeHtml(str) {
       return String(str || '')
@@ -1691,6 +1709,20 @@
       document.getElementById('displayUserId').textContent = myUserId;
       updateSyncBadge('P2P Live Ready', 'emerald');
 
+      const urlParams = new URLSearchParams(window.location.search);
+      const roomParam = urlParams.get('room');
+      if (roomParam) {
+        const cleanRoomCode = roomParam.trim().replace(/\D/g, '').slice(0, 6);
+        if (cleanRoomCode) {
+          window.appActions.switchTab('live');
+          const joinInput = document.getElementById('joinRoomCodeInput');
+          if (joinInput) joinInput.value = cleanRoomCode;
+          setTimeout(() => {
+            joinLiveRoom();
+          }, 500);
+        }
+      }
+
       setTimeout(() => {
         const badge = document.getElementById('updateBadgeDot');
         if (badge) badge.classList.remove('hidden');
@@ -1722,12 +1754,19 @@
     }
 
     function switchView(viewId) {
+      const target = document.getElementById(viewId);
+      const isViewChanging = target ? target.classList.contains('hidden') : true;
+
       ['pageHome', 'pageLive', 'pagePractice', 'pageProfile', 'viewLobby', 'viewQuiz', 'viewResults'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
       });
-      const target = document.getElementById(viewId);
       if (target) target.classList.remove('hidden');
+
+      const bottomNav = document.getElementById('bottomNavBar');
+      if (bottomNav) {
+        bottomNav.classList.toggle('hidden', viewId === 'viewQuiz');
+      }
 
       // Ensure modals and drawers are hidden and body pointer-events / overflow reset
       ['notesModal', 'updateModal', 'appDrawerMenu', 'subjectPickerModal'].forEach(modalId => {
@@ -1737,7 +1776,9 @@
 
       document.body.style.overflow = 'auto';
       document.body.style.pointerEvents = 'auto';
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (isViewChanging) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     }
 
     function getPlayerName() {
@@ -1949,6 +1990,19 @@
       }
     }
 
+    function setJoinButtonLoading(isLoading) {
+      const btn = document.getElementById('btnJoinRoom');
+      if (!btn) return;
+      btn.disabled = isLoading;
+      if (isLoading) {
+        btn.classList.add('opacity-75', 'cursor-not-allowed');
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Connecting...</span>';
+      } else {
+        btn.classList.remove('opacity-75', 'cursor-not-allowed');
+        btn.innerHTML = '<i class="fa-solid fa-users-rays"></i><span>Join Live Room</span>';
+      }
+    }
+
     async function joinRoom() {
       const playerName = getPlayerName();
       if (!playerName) return;
@@ -1961,12 +2015,14 @@
 
       isHost = false;
       currentRoomCode = codeInput;
+      setJoinButtonLoading(true);
 
       if (syncEngine === 'firestore' && currentUser) {
         try {
           const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'quiz_rooms', codeInput);
           const snap = await getDoc(roomRef);
           if (!snap.exists()) {
+            setJoinButtonLoading(false);
             showToast('Room नहीं मिला!', 'error');
             return;
           }
@@ -1983,14 +2039,18 @@
           };
           await updateDoc(roomRef, { playersJson: JSON.stringify(players), updatedAt: Date.now() });
           subscribeToFirestoreRoom(codeInput);
+          setJoinButtonLoading(false);
           showToast(`Room ${codeInput} में जुड़ गए!`, 'success');
         } catch (err) {
+          setJoinButtonLoading(false);
           showToast('जुड़ने में त्रुटि हुई।', 'error');
         }
       } else {
         initPeerGuest(codeInput, playerName);
       }
     }
+
+    const joinLiveRoom = joinRoom;
 
     function subscribeToFirestoreRoom(roomCode) {
       if (!currentUser) return;
@@ -2006,55 +2066,229 @@
     function initPeerHost(roomCode, initialState) {
       roomData = initialState;
       handleRoomStateUpdate(roomData);
-      if (typeof Peer === 'undefined') return;
-      if (peerInstance) peerInstance.destroy();
-      peerInstance = new Peer(`sankalp-upsc-room-${roomCode}`);
+      if (typeof Peer === 'undefined') {
+        showToast('PeerJS लोड नहीं हो सका। इंटरनेट चेक करें।', 'error');
+        return;
+      }
+      if (peerInstance) {
+        try { peerInstance.destroy(); } catch (e) {}
+      }
+      peerInstance = new Peer(`sankalp-quiz-${roomCode}`, PEER_CONFIG);
       hostConnections = [];
+
+      peerInstance.on('open', () => {
+        showToast(`Room ${roomCode} लाइव है!`, 'success');
+      });
 
       peerInstance.on('connection', (conn) => {
         hostConnections.push(conn);
         conn.on('data', (msg) => {
-          if (msg.type === 'JOIN') {
-            const players = JSON.parse(roomData.playersJson || '{}');
-            players[msg.player.id] = msg.player;
-            roomData.playersJson = JSON.stringify(players);
-            broadcastPeerState();
+          if (!msg || !msg.type) return;
+          if (msg.type === 'JOIN_REQUEST' || msg.type === 'JOIN') {
+            const pId = msg.userId || msg.player?.id;
+            const pName = msg.playerName || msg.player?.name || 'Player';
+            if (pId) {
+              const players = JSON.parse(roomData.playersJson || '{}');
+              players[pId] = players[pId] || {
+                id: pId,
+                name: pName,
+                isHost: false,
+                score: 0,
+                correctCount: 0,
+                wrongCount: 0,
+                currentAnswer: null
+              };
+              players[pId].name = pName;
+              roomData.playersJson = JSON.stringify(players);
+              broadcastPeerState();
+            }
           } else if (msg.type === 'SUBMIT_ANSWER') {
             applyPlayerAnswer(msg.playerId, msg.optionIndex);
           }
         });
-        conn.on('open', () => conn.send({ type: 'STATE_UPDATE', roomData }));
+        conn.on('open', () => {
+          conn.send({ type: 'ROOM_STATE', roomData });
+        });
+        conn.on('close', () => {
+          hostConnections = hostConnections.filter(c => c !== conn);
+        });
+      });
+
+      peerInstance.on('error', (err) => {
+        console.error('PeerJS Host error:', err);
+        showToast('लाइव रूम नेटवर्क त्रुटि: पुनः प्रयास करें।', 'error');
       });
     }
 
     function initPeerGuest(roomCode, playerName) {
-      if (typeof Peer === 'undefined') return;
-      if (peerInstance) peerInstance.destroy();
-      peerInstance = new Peer();
+      if (typeof Peer === 'undefined') {
+        setJoinButtonLoading(false);
+        showToast('PeerJS लोड नहीं हो सका। इंटरनेट चेक करें।', 'error');
+        return;
+      }
+
+      clearTimeout(guestJoinTimeout);
+      if (guestConnection) {
+        try { guestConnection.close(); } catch (e) {}
+        guestConnection = null;
+      }
+      if (peerInstance) {
+        try { peerInstance.destroy(); } catch (e) {}
+        peerInstance = null;
+      }
+
+      let joinCompleted = false;
+      const failGuestJoin = (message) => {
+        if (joinCompleted) return;
+        joinCompleted = true;
+        clearTimeout(guestJoinTimeout);
+        if (guestConnection) {
+          try { guestConnection.close(); } catch (e) {}
+          guestConnection = null;
+        }
+        if (peerInstance) {
+          try { peerInstance.destroy(); } catch (e) {}
+          peerInstance = null;
+        }
+        setJoinButtonLoading(false);
+        showToast(message, 'error');
+      };
+
+      guestJoinTimeout = setTimeout(() => {
+        failGuestJoin('कनेक्शन टाइमआउट (8s): Room कोड गलत है या Host ऑफलाइन है।');
+      }, 8000);
+
+      const guestPeerId = `sankalp-quiz-guest-${myUserId}-${Math.random().toString(36).substring(2, 6)}`;
+      peerInstance = new Peer(guestPeerId, PEER_CONFIG);
 
       peerInstance.on('open', () => {
-        guestConnection = peerInstance.connect(`sankalp-upsc-room-${roomCode}`);
+        if (joinCompleted) return;
+        guestConnection = peerInstance.connect(`sankalp-quiz-${roomCode}`, { reliable: true });
+        if (!guestConnection) {
+          failGuestJoin('Room से कनेक्ट नहीं हो सका।');
+          return;
+        }
+
         guestConnection.on('open', () => {
+          if (joinCompleted) return;
           guestConnection.send({
-            type: 'JOIN',
+            type: 'JOIN_REQUEST',
+            playerName,
+            userId: myUserId,
             player: { id: myUserId, name: playerName, isHost: false, score: 0, correctCount: 0, wrongCount: 0, currentAnswer: null }
           });
-          showToast(`Room ${roomCode} से जुड़ गए!`, 'success');
         });
+
         guestConnection.on('data', (msg) => {
-          if (msg.type === 'STATE_UPDATE') {
+          if (!msg || !msg.type) return;
+          if (msg.type === 'ROOM_STATE' || msg.type === 'LOBBY_UPDATE' || msg.type === 'STATE_UPDATE') {
+            if (!joinCompleted) {
+              joinCompleted = true;
+              clearTimeout(guestJoinTimeout);
+              setJoinButtonLoading(false);
+              showToast(`Room ${roomCode} से जुड़ गए!`, 'success');
+            }
+            if (msg.roomData && msg.roomData.status === 'playing' && msg.roomData.currentQuestionIndex !== lastRenderedQuestionIdx) {
+              if (Math.abs(Date.now() - (msg.roomData.questionStartTime || 0)) > 4000) {
+                msg.roomData.questionStartTime = Date.now();
+              }
+            }
             roomData = msg.roomData;
             handleRoomStateUpdate(roomData);
+          } else if (msg.type === 'NEXT_QUESTION') {
+            clearInterval(localTimerInterval);
+            localTimerInterval = null;
+            clearTimeout(autoNextTimeout);
+            autoNextTimeout = null;
+            if (msg.roomData) {
+              roomData = msg.roomData;
+            } else if (roomData) {
+              const players = JSON.parse(roomData.playersJson || '{}');
+              Object.values(players).forEach(p => { p.currentAnswer = null; });
+              roomData.playersJson = JSON.stringify(players);
+              roomData.status = 'playing';
+              roomData.currentQuestionIndex = msg.questionIndex;
+            }
+            if (roomData) {
+              roomData.questionStartTime = Date.now();
+              lastRenderedQuestionIdx = -1;
+              lastRenderedStatus = null;
+              handleRoomStateUpdate(roomData);
+            }
+          } else if (msg.type === 'QUIZ_FINISHED') {
+            clearInterval(localTimerInterval);
+            localTimerInterval = null;
+            clearTimeout(autoNextTimeout);
+            autoNextTimeout = null;
+            if (msg.roomData) {
+              roomData = msg.roomData;
+            } else if (roomData) {
+              roomData.status = 'finished';
+            }
+            if (roomData) {
+              handleRoomStateUpdate(roomData);
+            }
+          } else if (msg.type === 'ROOM_CLOSED') {
+            clearInterval(localTimerInterval);
+            localTimerInterval = null;
+            clearTimeout(autoNextTimeout);
+            autoNextTimeout = null;
+            if (guestConnection) {
+              try { guestConnection.close(); } catch (e) {}
+              guestConnection = null;
+            }
+            if (peerInstance) {
+              try { peerInstance.destroy(); } catch (e) {}
+              peerInstance = null;
+            }
+            roomData = null;
+            currentRoomCode = null;
+            isHost = false;
+            lastRenderedQuestionIdx = -1;
+            lastRenderedStatus = null;
+            const bottomNav = document.getElementById('bottomNavBar');
+            if (bottomNav) bottomNav.classList.remove('hidden');
+            window.appActions.switchTab('home');
+            showToast('Host ने Live Quiz बंद कर दिया है।', 'info');
           }
         });
+
+        guestConnection.on('error', (err) => {
+          console.error('Guest connection error:', err);
+          failGuestJoin('Room से जुड़ने में त्रुटि हुई।');
+        });
+
+        guestConnection.on('close', () => {
+          if (!joinCompleted) {
+            failGuestJoin('Room बंद हो गया है या अमान्य है।');
+          } else if (roomData && roomData.status !== 'finished') {
+            showToast('Host से कनेक्शन टूट गया।', 'error');
+          }
+        });
+      });
+
+      peerInstance.on('error', (err) => {
+        console.error('PeerJS Guest error:', err);
+        if (err && err.type === 'peer-unavailable') {
+          failGuestJoin(`Room ${roomCode} नहीं मिला या बंद हो चुका है!`);
+        } else {
+          failGuestJoin('नेटवर्क त्रुटि: Room से कनेक्ट नहीं हो सका।');
+        }
+      });
+    }
+
+    function broadcastPeerEvent(payload) {
+      hostConnections = hostConnections.filter(conn => conn && conn.open);
+      hostConnections.forEach(conn => {
+        try {
+          conn.send(payload);
+        } catch (e) { console.error(e); }
       });
     }
 
     function broadcastPeerState() {
       handleRoomStateUpdate(roomData);
-      hostConnections.forEach(conn => {
-        if (conn.open) conn.send({ type: 'STATE_UPDATE', roomData });
-      });
+      broadcastPeerEvent({ type: 'ROOM_STATE', roomData });
     }
 
     async function pushRoomUpdate(partialUpdate) {
@@ -2085,6 +2319,9 @@
 
       if (data.status === 'waiting') {
         clearInterval(localTimerInterval);
+        localTimerInterval = null;
+        clearTimeout(autoNextTimeout);
+        autoNextTimeout = null;
         switchView('viewLobby');
         document.getElementById('lobbyQuizTitle').textContent = data.title;
         document.getElementById('lobbyQuizMeta').textContent = `${questions.length} Questions • ${data.timerSeconds}s Timer`;
@@ -2139,6 +2376,9 @@
 
       if (data.status === 'finished') {
         clearInterval(localTimerInterval);
+        localTimerInterval = null;
+        clearTimeout(autoNextTimeout);
+        autoNextTimeout = null;
         switchView('viewResults');
         renderFinalPodium(data, playersList, questions);
         lastRenderedStatus = 'finished';
@@ -2184,13 +2424,39 @@
         `;
       }).join('');
 
-      document.getElementById('btnSkipQuestion').classList.toggle('hidden', (myAns !== null && myAns !== undefined) || isRevealed);
+      const isAnswered = (myAns !== null && myAns !== undefined);
+      document.getElementById('btnSkipQuestion').classList.toggle('hidden', isAnswered || isRevealed);
+
+      const lockFeedbackEl = document.getElementById('lockFeedbackText');
+      if (lockFeedbackEl) {
+        if (!isRevealed && isAnswered) {
+          if (!isHost) {
+            lockFeedbackEl.innerHTML = '<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-800 text-[11px] font-bold"><i class="fa-solid fa-lock text-amber-600"></i> उत्तर लॉक हो गया • अगले प्रश्न के लिए Host या Timer की प्रतीक्षा करें...</span>';
+          } else {
+            lockFeedbackEl.innerHTML = '<span class="inline-flex items-center gap-1.5 text-emerald-700 font-bold"><i class="fa-solid fa-circle-check"></i> उत्तर लॉक हो गया</span>';
+          }
+        } else if (isRevealed) {
+          lockFeedbackEl.innerHTML = '<span class="text-slate-500 font-medium">उत्तर लॉक हो चुका है</span>';
+        } else {
+          lockFeedbackEl.textContent = 'विकल्प चुनकर उत्तर लॉक करें';
+        }
+      }
 
       const expBox = document.getElementById('explanationBox');
+      const nextStepHintEl = document.getElementById('nextStepHint');
       if (isRevealed) {
+        const wasHidden = expBox.classList.contains('hidden');
         expBox.classList.remove('hidden');
         document.getElementById('explanationText').textContent = q.explanation || 'कोई अतिरिक्त व्याख्या उपलब्ध नहीं है।';
-        document.getElementById('btnHostNextQ').classList.toggle('hidden', !isHost);
+        const nextBtn = document.getElementById('btnHostNextQ');
+        nextBtn.classList.toggle('hidden', !isHost);
+        if (nextStepHintEl) {
+          if (!isHost) {
+            nextStepHintEl.innerHTML = '<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-800 text-[11px] font-bold"><i class="fa-solid fa-hourglass-half text-amber-600"></i> उत्तर लॉक हो गया • अगले प्रश्न के लिए Host या Timer की प्रतीक्षा करें...</span>';
+          } else {
+            nextStepHintEl.textContent = autoNextTimeout ? '2.5 सेकंड में अगला प्रश्न लोड होगा...' : 'अगले प्रश्न के लिए तैयार रहें';
+          }
+        }
         const outcome = document.getElementById('roundOutcomeBadge');
         if (myAns === q.correctIndex) {
           outcome.textContent = '+200 Correct';
@@ -2201,6 +2467,12 @@
         } else {
           outcome.textContent = 'Wrong';
           outcome.className = 'text-xs font-black px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-300';
+        }
+        if (wasHidden) {
+          setTimeout(() => {
+            const targetEl = (isHost && nextBtn && !nextBtn.classList.contains('hidden')) ? nextBtn : expBox;
+            targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 150);
         }
       } else {
         expBox.classList.add('hidden');
@@ -2221,7 +2493,10 @@
     }
 
     function startSynchronizedTimer(data) {
-      clearInterval(localTimerInterval);
+      if (localTimerInterval) {
+        clearInterval(localTimerInterval);
+        localTimerInterval = null;
+      }
       const timerEl = document.getElementById('timerSeconds');
       if (data.status === 'revealed') {
         timerEl.textContent = '0';
@@ -2229,18 +2504,34 @@
       }
       const totalSec = data.timerSeconds || 30;
       const startTime = data.questionStartTime || Date.now();
+      let timeoutTriggered = false;
 
       const tick = () => {
         const elapsed = Math.floor((Date.now() - startTime) / 1000);
         const remaining = Math.max(0, totalSec - elapsed);
         timerEl.textContent = remaining;
-        if (remaining <= 0) {
+        if (remaining <= 0 && !timeoutTriggered) {
+          timeoutTriggered = true;
           clearInterval(localTimerInterval);
-          if (isHost && roomData && roomData.status === 'playing') hostRevealAnswer();
+          localTimerInterval = null;
+          if (roomData && roomData.status === 'playing') {
+            if (isHost) {
+              hostRevealAnswer(true);
+            } else {
+              const players = JSON.parse(roomData.playersJson || '{}');
+              if (players[myUserId] && (players[myUserId].currentAnswer === null || players[myUserId].currentAnswer === undefined)) {
+                players[myUserId].currentAnswer = -1;
+                roomData.playersJson = JSON.stringify(players);
+              }
+              handleRoomStateUpdate(roomData);
+            }
+          }
         }
       };
       tick();
-      localTimerInterval = setInterval(tick, 500);
+      if (!timeoutTriggered) {
+        localTimerInterval = setInterval(tick, 500);
+      }
     }
 
     async function submitAnswer(optionIndex) {
@@ -2259,7 +2550,7 @@
     async function applyPlayerAnswer(playerId, optionIndex) {
       const players = JSON.parse(roomData.playersJson || '{}');
       const player = players[playerId];
-      if (!player || player.currentAnswer !== null) return;
+      if (!player || (player.currentAnswer !== null && player.currentAnswer !== undefined)) return;
 
       const questions = JSON.parse(roomData.questionsJson || '[]');
       const currentQ = questions[roomData.currentQuestionIndex || 0];
@@ -2289,34 +2580,83 @@
 
     async function hostStartQuiz() {
       if (!isHost || !roomData) return;
+      clearTimeout(autoNextTimeout);
+      autoNextTimeout = null;
       const players = JSON.parse(roomData.playersJson || '{}');
       Object.values(players).forEach(p => { p.score = 0; p.correctCount = 0; p.wrongCount = 0; p.currentAnswer = null; });
       await pushRoomUpdate({ status: 'playing', currentQuestionIndex: 0, questionStartTime: Date.now(), playersJson: JSON.stringify(players) });
     }
 
-    async function hostRevealAnswer() {
+    async function hostRevealAnswer(isTimeout = false) {
       if (!isHost || !roomData || roomData.status !== 'playing') return;
+      clearTimeout(autoNextTimeout);
+      autoNextTimeout = null;
       const players = JSON.parse(roomData.playersJson || '{}');
-      Object.values(players).forEach(p => { if (p.currentAnswer === null) p.currentAnswer = -1; });
+      Object.values(players).forEach(p => { if (p.currentAnswer === null || p.currentAnswer === undefined) p.currentAnswer = -1; });
+      if (isTimeout) {
+        autoNextTimeout = setTimeout(() => {
+          autoNextTimeout = null;
+          if (isHost && roomData && roomData.status === 'revealed') {
+            nextQuestion();
+          }
+        }, 2500);
+      }
       await pushRoomUpdate({ status: 'revealed', playersJson: JSON.stringify(players) });
     }
 
     async function hostNextQuestion() {
       if (!isHost || !roomData) return;
+      clearTimeout(autoNextTimeout);
+      autoNextTimeout = null;
+      if (localTimerInterval) {
+        clearInterval(localTimerInterval);
+        localTimerInterval = null;
+      }
       const questions = JSON.parse(roomData.questionsJson || '[]');
       const nextIdx = (roomData.currentQuestionIndex || 0) + 1;
 
       if (nextIdx >= questions.length) {
-        await pushRoomUpdate({ status: 'finished' });
+        Object.assign(roomData, { status: 'finished', updatedAt: Date.now() });
+        if (syncEngine === 'firestore' && currentUser && roomUnsubscribe) {
+          try {
+            const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'quiz_rooms', currentRoomCode);
+            await updateDoc(roomRef, { status: 'finished' });
+          } catch (e) { console.error(e); }
+        } else {
+          handleRoomStateUpdate(roomData);
+          broadcastPeerEvent({ type: 'QUIZ_FINISHED', roomData });
+        }
         return;
       }
+
       const players = JSON.parse(roomData.playersJson || '{}');
       Object.values(players).forEach(p => { p.currentAnswer = null; });
-      await pushRoomUpdate({ status: 'playing', currentQuestionIndex: nextIdx, questionStartTime: Date.now(), playersJson: JSON.stringify(players) });
+      const newStartTime = Date.now();
+      const partialUpdate = {
+        status: 'playing',
+        currentQuestionIndex: nextIdx,
+        questionStartTime: newStartTime,
+        playersJson: JSON.stringify(players)
+      };
+
+      Object.assign(roomData, partialUpdate, { updatedAt: Date.now() });
+      if (syncEngine === 'firestore' && currentUser && roomUnsubscribe) {
+        try {
+          const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'quiz_rooms', currentRoomCode);
+          await updateDoc(roomRef, partialUpdate);
+        } catch (e) { console.error(e); }
+      } else {
+        handleRoomStateUpdate(roomData);
+        broadcastPeerEvent({ type: 'NEXT_QUESTION', questionIndex: nextIdx, questionStartTime: newStartTime, roomData });
+      }
     }
+
+    const nextQuestion = hostNextQuestion;
 
     async function hostResetLobby() {
       if (!isHost || !roomData) return;
+      clearTimeout(autoNextTimeout);
+      autoNextTimeout = null;
       const players = JSON.parse(roomData.playersJson || '{}');
       Object.values(players).forEach(p => { p.score = 0; p.correctCount = 0; p.wrongCount = 0; p.currentAnswer = null; });
       await pushRoomUpdate({ status: 'waiting', currentQuestionIndex: 0, playersJson: JSON.stringify(players) });
@@ -2390,6 +2730,9 @@
         const targetEl = document.getElementById(targetId);
         if (targetEl) targetEl.classList.remove('hidden');
 
+        const bottomNav = document.getElementById('bottomNavBar');
+        if (bottomNav) bottomNav.classList.remove('hidden');
+
         // Highlight active bottom nav tab
         const tabsMap = {
           home: 'navTabHome',
@@ -2447,6 +2790,7 @@
       },
       createRoom,
       joinRoom,
+      joinLiveRoom,
       submitAnswer,
       hostStartQuiz,
       hostRevealAnswer,
@@ -2459,7 +2803,11 @@
       },
       shareOnWhatsApp() {
         if (!currentRoomCode) return;
-        const msg = `🎯 *Sankalp Live UPSC Quiz* में जुड़ें!\nRoom Code: *${currentRoomCode}*`;
+        const baseUrl = window.location.protocol.startsWith('http')
+          ? (window.location.origin + window.location.pathname)
+          : 'https://marodi4564-hash.github.io/live-quiz/';
+        const joinUrl = `${baseUrl}?room=${currentRoomCode}`;
+        const msg = `🎯 *Sankalp Live UPSC Quiz* में जुड़ें!\nRoom Code: *${currentRoomCode}*\nDirect Join Link: ${joinUrl}`;
         window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
       },
       toggleReviewList() {
@@ -2555,13 +2903,43 @@
       },
       confirmLeaveToHome() {
         clearInterval(localTimerInterval);
+        localTimerInterval = null;
+        clearTimeout(autoNextTimeout);
+        autoNextTimeout = null;
+        clearTimeout(guestJoinTimeout);
+        setJoinButtonLoading(false);
         if (roomUnsubscribe) roomUnsubscribe();
-        if (peerInstance) peerInstance.destroy();
+        if (isHost && peerInstance) {
+          broadcastPeerEvent({ type: 'ROOM_CLOSED' });
+        }
+        if (guestConnection) {
+          try { guestConnection.close(); } catch (e) {}
+          guestConnection = null;
+        }
+        hostConnections.forEach(conn => {
+          try { conn.close(); } catch (e) {}
+        });
+        hostConnections = [];
+        if (peerInstance) {
+          try { peerInstance.destroy(); } catch (e) {}
+          peerInstance = null;
+        }
         roomData = null;
         currentRoomCode = null;
+        isHost = false;
+        lastRenderedQuestionIdx = -1;
+        lastRenderedStatus = null;
+        const bottomNav = document.getElementById('bottomNavBar');
+        if (bottomNav) bottomNav.classList.remove('hidden');
         this.switchTab('home');
       }
     };
+
+    function exitActiveQuiz() {
+      if (!confirm("क्या आप वाकई क्विज़ बीच में छोड़ना चाहते हैं?")) return;
+      window.appActions.confirmLeaveToHome();
+      showToast('आपने क्विज़ समाप्त कर दिया है।', 'info');
+    }
 
     // Expose standalone functions globally for direct HTML inline calls
     window.switchTab = (tab) => window.appActions.switchTab(tab);
@@ -2571,6 +2949,8 @@
     window.closeModal = (id) => window.appActions.closeModal(id);
     window.createRoom = createRoom;
     window.joinRoom = joinRoom;
+    window.joinLiveRoom = joinLiveRoom;
+    window.exitActiveQuiz = exitActiveQuiz;
 
     initAppEngine();
   </script>
